@@ -8,13 +8,15 @@
 #include "gameCamera.hpp"
 #include "enemies.hpp"
 #include "particles.hpp"
+#include "soundSystem.hpp"
 
 int main() {
 
     InitWindow(Globals::screenWidth, Globals::screenHeight, "meatJumpShooter");
-    SetTargetFPS(144);
+    SetTargetFPS(60);
 
     Player player;
+    SoundSystem soundSystem;
     GameCamera gameCamera;
     Floor floor;
    
@@ -28,10 +30,10 @@ int main() {
         // FIRST PASS - GAME LOGIC                                 //
         // ======================================================= //
 
-        floor.update(player, gameCamera);
-        player.update(floor, gameCamera);
+        UpdateMusicStream(soundSystem.musicTracks[0]);
+        floor.update(player, gameCamera, soundSystem);
+        player.update(floor, gameCamera, soundSystem);
 
-        
         if(IsMouseButtonPressed(1)) {
             float x = GetMouseX();
             float y = GetMouseY();

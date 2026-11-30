@@ -7,6 +7,7 @@
 #include "enemies.hpp"
 #include "particles.hpp"
 #include "doors.hpp"
+#include "soundSystem.hpp"
 
 class Player;
 class GameCamera;
@@ -20,7 +21,7 @@ class Floor {
 
         void drawBackground(GameCamera& gameCamera);
         void resetGame(Player &player, GameCamera &gameCamera);
-        void update(Player& player, GameCamera& gameCamera);
+        void update(Player& player, GameCamera& gameCamera, SoundSystem &soundSystem);
         void drawCompleteZone();
         float getEndHeight();
 

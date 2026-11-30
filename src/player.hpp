@@ -9,6 +9,7 @@
 
 class Floor;
 class GameCamera;
+class SoundSystem;
 
 class Player {
 
@@ -17,12 +18,12 @@ class Player {
         Player();
         ~Player();
 
-        void update(Floor& floor, GameCamera& gameCamera);
+        void update(Floor& floor, GameCamera& gameCamera, SoundSystem& soundSystem);
         void updateMovement();
         void updateMovementDebug();
-        void checkCollisions(Floor& floor, GameCamera& gameCamera);
-        void shootBullets();
-        void checkBulletCollisions(Floor& floor, GameCamera& gameCameras);
+        void checkCollisions(Floor& floor, GameCamera& gameCamera, SoundSystem& soundSystem);
+        void shootBullets(SoundSystem& soundSystem);
+        void checkBulletCollisions(Floor& floor, GameCamera& gameCameras, SoundSystem& soundSystem);
 
         void drawPlayer();
         void drawBullets();

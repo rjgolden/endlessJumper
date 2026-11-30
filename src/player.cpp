@@ -42,21 +42,21 @@ Player::~Player() {
     if (bulletTexture.id != 0) UnloadTexture(bulletTexture);
 }
 
-void Player::update(Floor& floor,  GameCamera& gameCamera) {
+void Player::update(Floor& floor,  GameCamera& gameCamera, SoundSystem& soundSystem) {
     
     if(debugMovement) {
         updateMovementDebug();
     }   
     else{
         updateMovement();
-        checkCollisions(floor, gameCamera);
+        checkCollisions(floor, gameCamera, soundSystem);
     }
     
     getShootingInputKeyboard();
     if (IsGamepadAvailable(0)) getShootingInputController();
 
-    shootBullets();
-    checkBulletCollisions(floor, gameCamera);
+    shootBullets(soundSystem);
+    checkBulletCollisions(floor, gameCamera, soundSystem);
     updateAnimationState(); 
     animator.update(GetFrameTime());
 }
@@ -248,7 +248,7 @@ void Player::updateMovement(){
 
 }
 
-void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
+void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem& soundSystem) {
     // ======================//
     // RESET COLLISION STATE //
     // ======================//
@@ -446,7 +446,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
 }
 
-void Player::shootBullets(){
+void Player::shootBullets(SoundSystem& soundSystem){
 
     float deltaTime = GetFrameTime();
     shootTimer -= deltaTime;
@@ -486,6 +486,7 @@ void Player::shootBullets(){
             bullets.push_back({center, direction, Vector2Scale(direction, 300.0f), bulletRotation});
             bulletRects.push_back({center.x, center.y, (float)bulletTexture.width, (float)bulletTexture.height});
             shootTimer = 1.0f / fireRate;
+            PlaySound(soundSystem.sounds[0]);
         }
     }
 
@@ -499,7 +500,7 @@ void Player::shootBullets(){
     }
 }
 
-void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera){
+void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera, SoundSystem& soundSystem){
 
     // Remove bullets at window boundaries
     if(!inDoorArea) {
@@ -513,6 +514,7 @@ void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera){
                 (bulletScreenPos.y - (bulletTexture.height/2)) + bullets[i].radius >= Globals::screenHeight){
                     bullets.erase(bullets.begin() + i);
                     bulletRects.erase(bulletRects.begin() + i);
+                    PlaySound(soundSystem.sounds[1]);
                 }
         }
     }
@@ -538,6 +540,7 @@ void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera){
                 enemy.currentHealth -= bullets[i].damage;
                 bullets.erase(bullets.begin() + i);
                 bulletRects.erase(bulletRects.begin() + i);
+                PlaySound(soundSystem.sounds[1]);
             
                 if(enemy.currentHealth <= 0.0f) {
                     //floor.particles.explode(enemy.position, RED, rand() % floor.particles.particleTextures.size()); //blood

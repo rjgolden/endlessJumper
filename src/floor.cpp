@@ -72,8 +72,11 @@ void Floor::resetGame(Player& player, GameCamera& gameCamera){
 
 }
 
-void Floor::update(Player& player, GameCamera& gameCamera){
+void Floor::update(Player& player, GameCamera& gameCamera, SoundSystem& soundSystem){
 
+    // Music
+    //UpdateMusicStream(soundSystem.musicTracks[0]);
+ 
     // Controls
     float deltaTime = GetFrameTime();
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
