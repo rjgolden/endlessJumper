@@ -56,7 +56,7 @@ void Player::update(Floor& floor,  GameCamera& gameCamera) {
     if (IsGamepadAvailable(0)) getShootingInputController();
 
     shootBullets();
-    checkBulletCollisions(floor);
+    checkBulletCollisions(floor, gameCamera);
     updateAnimationState(); 
     animator.update(GetFrameTime());
 }
@@ -324,7 +324,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
     
     if (position.x - halfWidth <= Globals::leftEdge && !touchingDoor && !inDoorArea)
     {
-        position.x = 176.0f;
+        position.x = Globals::leftEdge + halfWidth;
         velocity.x = 0.0f;
 
         if (!isOnGround) isSlidingLeft = true;
@@ -336,7 +336,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     if (position.x + halfWidth >= Globals::rightEdge)
     {
-        position.x = 784.0f;
+        position.x = Globals::rightEdge - halfWidth;
         velocity.x = 0.0f;
 
         if (!isOnGround) isSlidingRight = true;
@@ -373,7 +373,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     for (Particle& particle : floor.particles.particlesArr) {
         if (particle.life <= 0.0f) continue;
-        bool check = CheckCollisionCircleRec(particle.pos, 16.0f, {position.x, position.y, width, height});
+        bool check = CheckCollisionCircleRec(particle.pos, particle.radius, {position.x, position.y, width, height});
         if(check) {
             //TraceLog(LOG_INFO, "Gold Collected!");
             particle.life = 0.0f;
@@ -405,12 +405,12 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     // entry door
     bool entry = CheckCollisionRecs({floor.doors.doorArr[0].hitbox.x, floor.doors.doorArr[0].hitbox.y, floor.doors.doorArr[0].hitbox.width, floor.doors.doorArr[0].hitbox.height}, 
-                                    {position.x-16.0f, position.y-16.0f, width, height});
+                                    {position.x-halfWidth, position.y-halfHeight, width, height});
 
     if(entry) {
         if(movingLeft) {
             TraceLog(LOG_INFO, "Entering room");
-            position.x = floor.doors.doorArr[1].hitbox.x - 16.0f;
+            position.x = floor.doors.doorArr[1].hitbox.x - (width/2);
             gameCamera.camera.target.x -= Globals::screenWidth;
             gameCamera.camera.target.y = (Globals::screenHeight/2);
             inDoorArea = true;
@@ -425,12 +425,12 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     // exit door
     bool exit = CheckCollisionRecs({floor.doors.doorArr[1].hitbox.x, floor.doors.doorArr[1].hitbox.y, floor.doors.doorArr[1].hitbox.width, floor.doors.doorArr[1].hitbox.height}, 
-                                   {position.x-16.0f, position.y-16.0f, width, height});
+                                   {position.x-halfWidth, position.y-halfHeight, width, height});
                                       
     if(exit) {
         TraceLog(LOG_INFO, "Exiting room");
         if(movingRight) {
-            position.x = floor.doors.doorArr[0].hitbox.x + 48.0f;
+            position.x = floor.doors.doorArr[0].hitbox.x + width * 1.5;
             gameCamera.camera.target.x += Globals::screenWidth;
             gameCamera.camera.target.y = (Globals::screenHeight/2);
             inDoorArea = false;
@@ -483,39 +483,44 @@ void Player::shootBullets(){
 
         if (Vector2Length(direction) > 0.0f) {
             direction.y += (velocity.y / 200.0f) * angleStrength;
-            direction = Vector2Normalize(direction);
-            bullets.push_back({center, direction, bulletRotation});
-            bulletRects.push_back({center.x, center.y, 16.0f, 16.0f});
+            bullets.push_back({center, direction, Vector2Scale(direction, 300.0f), bulletRotation});
+            bulletRects.push_back({center.x, center.y, (float)bulletTexture.width, (float)bulletTexture.height});
             shootTimer = 1.0f / fireRate;
         }
     }
 
-    for (size_t i{}; i<bullets.size(); i++) {
-        bullets[i].position.x += bullets[i].direction.x * bullets[i].shotSpeed * deltaTime;
-        bullets[i].position.y += bullets[i].direction.y * bullets[i].shotSpeed * deltaTime;
-        bulletRects[i].x = bullets[i].position.x;
-        bulletRects[i].y = bullets[i].position.y;
+    for (size_t i{}; i < bullets.size(); i++) {
+        bullets[i].velocity.y += bullets[i].gravity * deltaTime;
+        bullets[i].position.x += bullets[i].velocity.x * deltaTime;
+        bullets[i].position.y += bullets[i].velocity.y * deltaTime;
+        bullets[i].rotation += 720.0f * deltaTime;   
+        bulletRects[i].x = bullets[i].position.x - (bulletTexture.width/2);
+        bulletRects[i].y = bullets[i].position.y - (bulletTexture.height/2);
     }
 }
 
-void Player::checkBulletCollisions(Floor& floor){
+void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera){
 
     // Remove bullets at window boundaries
-    for (int i = static_cast<int>(bullets.size()) - 1; i >= 0; --i) {
-        if (bullets[i].position.x - bullets[i].radius <= 160.0f ||
-            bullets[i].position.x + bullets[i].radius >= 800.0f ||
-            bullets[i].position.y - bullets[i].radius <= -5400.0f ||
-            bullets[i].position.y + bullets[i].radius >= 550.0f){
-            bullets.erase(bullets.begin() + i);
-            bulletRects.erase(bulletRects.begin() + i);
-            continue;
+    if(!inDoorArea) {
+        for (int i = static_cast<int>(bullets.size()) - 1; i >= 0; --i) {
+            Vector2 bulletScreenPos = GetWorldToScreen2D(bullets[i].position, gameCamera.camera);
+            if (bullets[i].position.x - bullets[i].radius <= Globals::leftEdge ||
+                bullets[i].position.x - bullets[i].radius >= Globals::rightEdge ||
+                (bullets[i].position.y - (bulletTexture.height/2)) + bullets[i].radius <= Globals::ceilingHeight ||
+                (bullets[i].position.y - (bulletTexture.height/2)) + bullets[i].radius >= Globals::floorY ||
+                (bulletScreenPos.y - (bulletTexture.height/2)) + bullets[i].radius <= 0.0f ||
+                (bulletScreenPos.y - (bulletTexture.height/2)) + bullets[i].radius >= Globals::screenHeight){
+                    bullets.erase(bullets.begin() + i);
+                    bulletRects.erase(bulletRects.begin() + i);
+                }
         }
     }
 
     for(Enemy& enemy : floor.enemies.enemyArr){
         if(enemy.currentState == Enemy::State::DEAD) continue;
         for (int i = static_cast<int>(bullets.size()) - 1; i >= 0; --i) {    
-            if(CheckCollisionCircles(enemy.position, enemy.radius, {bullets[i].position.x, bullets[i].position.y + 8.0f}, bullets[i].radius)){
+            if(CheckCollisionCircles(enemy.position, enemy.radius, {bullets[i].position.x - (bulletTexture.width/2), bullets[i].position.y}, bullets[i].radius)){
 
                 // Direction away from bullet
                 Vector2 direction = {enemy.position.x - bullets[i].position.x, enemy.position.y - bullets[i].position.y};
@@ -600,15 +605,15 @@ void Player::getShootingInputController() {
 
 void Player::updateAnimationState() {
     State next = lastDirection ? State::IDLE_RIGHT : State::IDLE_LEFT;
-
+    
     if (shootingUp)                         next = State::ATTACK_UP;
     else if (shootingDown)                  next = State::ATTACK_DOWN;
     else if (isSlidingLeft)                 next = State::SLIDE_LEFT;
     else if (isSlidingRight)                next = State::SLIDE_RIGHT;
     else if (shootingLeft && !isSlidingLeft)  next = State::ATTACK_LEFT;
     else if (shootingRight && !isSlidingRight) next = State::ATTACK_RIGHT;
-    else if (movingLeft && isInAir && velocity.y >= 0.0f)  next = State::FALL_LEFT;
-    else if (movingRight && isInAir && velocity.y >= 0.0f)  next = State::FALL_RIGHT;
+    else if (!lastDirection && isInAir && velocity.y >= 0.0f)  next = State::FALL_LEFT;
+    else if (lastDirection && isInAir && velocity.y >= 0.0f)  next = State::FALL_RIGHT;
     else if(isInAir && velocity.y >= 0.0f)  next = State::FALL_RIGHT;
     else if (movingLeft && isInAir)         next = State::JUMP_LEFT;
     else if (movingRight && isInAir)        next = State::JUMP_RIGHT;
@@ -633,18 +638,24 @@ void Player::drawPlayer() {
         float frameHeight = static_cast<float>(clip.texture->height);
         animator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
     }
-    DrawRectangleLines(position.x-16.0f, position.y-16.0f, 32.0f, 32.0f, RED);
+    DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
 
 }
 
 void Player::drawBullets() {
+    
     /*
     for (const auto& bullet : bullets)
-        DrawCircleLines(bullet.position.x, bullet.position.y + 8.0f, bullet.radius, BLUE);
+        DrawCircleLines(bullet.position.x - 8.0f, bullet.position.y, bullet.radius, BLUE);
     */
+    
     for (auto& bullet : bullets) {
-        //bullet.rotation += 2.0f;
-        //if(bullet.rotation > 360.0f) bullet.rotation = 0.0f;
-        DrawTextureEx(bulletTexture, {bullet.position.x - 8.0f, bullet.position.y}, bullet.rotation, 1.0f, WHITE);
+        //DrawTextureEx(bulletTexture, {bullet.position.x - 8.0f, bullet.position.y}, bullet.rotation, 1.0f, WHITE);
+        const float bulletTexureWH = 16.0f;
+        DrawTexturePro(bulletTexture, {0.0f, 0.0f, bulletTexureWH, bulletTexureWH},
+            {bullet.position.x - 8.0f, bullet.position.y, bulletTexureWH, bulletTexureWH},
+            {bulletTexureWH/2, bulletTexureWH/2},   // center of the sprite
+            bullet.rotation,
+            WHITE);
     }
 }

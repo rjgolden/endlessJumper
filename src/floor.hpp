@@ -46,7 +46,8 @@ class Floor {
         float startingY{440.0f};
        
         Rectangle completeZone{0, endHeight, Globals::screenWidth, 64.0f};
-        Texture2D background;
+        Texture2D background1;
+        Texture2D background2;
         Texture2D shopBackground;
         Texture2D wallTile;
 

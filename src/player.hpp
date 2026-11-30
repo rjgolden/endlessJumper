@@ -22,7 +22,7 @@ class Player {
         void updateMovementDebug();
         void checkCollisions(Floor& floor, GameCamera& gameCamera);
         void shootBullets();
-        void checkBulletCollisions(Floor& floor);
+        void checkBulletCollisions(Floor& floor, GameCamera& gameCameras);
 
         void drawPlayer();
         void drawBullets();

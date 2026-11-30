@@ -34,4 +34,8 @@ class Particles {
         std::array<Texture2D, 1> particleTextures;
         std::array<Particle, 1000> particlesArr;
 
+    private:
+    
+        float gravity = 300.0f;
+
 };

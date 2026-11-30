@@ -20,10 +20,12 @@ namespace Globals {
     struct Projectile {
         Vector2 position;
         Vector2 direction;
-        float rotation{0.0f};
+        Vector2 velocity{};
+        float rotation{};
         float radius{10.0f};
-        float shotSpeed{300.0f};
         float knockbackStrength{300.0f};
         float damage{10.0f};
+        float gravity{30.0f};
+        float shotSpeed{300.0f};
     };
 };

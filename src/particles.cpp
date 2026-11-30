@@ -34,7 +34,6 @@ void Particles::resetParticles(){
 
 void Particles::drawParticles(Floor& floor) {
     float deltaTime = GetFrameTime();
-    constexpr float gravity = 300.0f;
     for (Particle& particle : particlesArr) {
         if (particle.life > 0.0f) {
 

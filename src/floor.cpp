@@ -9,7 +9,8 @@ Floor::Floor(){
     SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
     target = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
-    background = LoadTexture("src/resources/background.png");
+    background1 = LoadTexture("src/resources/bg1.png");
+    background2 = LoadTexture("src/resources/bg2.png");
     shopBackground = LoadTexture("src/resources/shopBackground.png");
     wallTile = LoadTexture("src/resources/wallTile.png");
 }
@@ -17,7 +18,8 @@ Floor::Floor(){
 Floor::~Floor(){
     UnloadRenderTexture(lightMap);
     UnloadRenderTexture(target);
-    UnloadTexture(background);
+    UnloadTexture(background1);
+    UnloadTexture(background2);
     UnloadTexture(shopBackground);
     UnloadTexture(wallTile);
 }
@@ -27,14 +29,13 @@ void Floor::drawBackground(GameCamera& gameCamera){
     ClearBackground(BLACK);
     DrawTextureEx(shopBackground, {-Globals::screenWidth, 0}, 0.0f, 1.0f, WHITE);
     //DrawRectangle(Globals::leftEdge, -static_cast<int>(Globals::screenHeight)*10, Globals::middleWidth, static_cast<int>(Globals::screenHeight)*13, LIGHTGREEN); // Middle    
-    float parallax = gameCamera.camera.target.y * 0.1f;
+    //float parallax = gameCamera.camera.target.y * 0.1f;
     float backgroundPlacement = Globals::ceilingHeight;
     for(int i{0}; i<12; i++){
-        DrawTextureEx(background, {0, backgroundPlacement - parallax}, 0.0f, 1.0f, WHITE);
+        DrawTextureEx(background1, {0, backgroundPlacement}, 0.0f, 1.0f, WHITE);
+        DrawTextureEx(background2, {0, backgroundPlacement}, 0.0f, 1.0f, WHITE);
         backgroundPlacement += Globals::screenHeight;
     }
-    DrawRectangle(0, -static_cast<int>(Globals::screenHeight)*10, Globals::edgeWidth, static_cast<int>(Globals::screenHeight)*13, TAN);          // First  
-    DrawRectangle(Globals::rightEdge, -static_cast<int>(Globals::screenHeight)*10, Globals::edgeWidth, static_cast<int>(Globals::screenHeight)*13, TAN);        // Last  
     DrawRectangle(Globals::leftEdge, static_cast<int>(Globals::floorY), Globals::middleWidth, static_cast<int>(Globals::floorHeight)*10, BLACK);                 // Floor
 
     /*
