@@ -6,7 +6,7 @@ class SoundSystem {
 
     public:
         SoundSystem();
-        ~SoundSystem();
+        ~SoundSystem() = default;
 
         static void ProcessAudio(void *buffer, unsigned int frames);
         std::array<Sound, 2> sounds{};

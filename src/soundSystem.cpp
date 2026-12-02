@@ -3,7 +3,6 @@
 // taken from raylib - written in C style
 
 SoundSystem::SoundSystem(){
-    InitAudioDevice();
     AttachAudioMixedProcessor(ProcessAudio);
     constexpr std::array<const char*, 2> soundPaths = {{
         "src/resources/Sounds/bulletThrow.wav",
@@ -24,10 +23,6 @@ SoundSystem::SoundSystem(){
         musicTracks[i].looping = true;
         PlayMusicStream(musicTracks[i]);
     }
-}
-
-SoundSystem::~SoundSystem(){
-    CloseAudioDevice(); 
 }
 
 // Define static member variables
