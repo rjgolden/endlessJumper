@@ -45,7 +45,6 @@ class Player {
         float height{32.0f};
 
         float maxHorizontalVelocity{7.5f};
-        float maxUpVelocity{-15.0f};
         float maxDownVelocity{15.0f};
 
         float leftHoldTime{};

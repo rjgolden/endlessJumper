@@ -273,10 +273,10 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem&
         float platformTop = platform.rect.y;
         float playerBottom = position.y + halfHeight;
 
-        bool horizontalOverlap = position.x + halfWidth > platform.rect.x && position.x - halfWidth < platform.rect.x + platform.rect.width;
+        bool horizontalCollision = position.x + halfWidth > platform.rect.x && position.x - halfWidth < platform.rect.x + platform.rect.width;
         bool nearPlatform = std::abs(playerBottom - platformTop) < 5.0f;
 
-        if (horizontalOverlap && nearPlatform && velocity.y >= 0.0f)
+        if (horizontalCollision && nearPlatform && velocity.y >= 0.0f)
         {   
             position.y = platformTop - halfHeight+2.0f;
             velocity.y = 0.0f;
@@ -483,6 +483,7 @@ void Player::shootBullets(SoundSystem& soundSystem){
 
         if (Vector2Length(direction) > 0.0f) {
             direction.y += (velocity.y / 200.0f) * angleStrength;
+            direction = Vector2Normalize(direction);
             bullets.push_back({center, direction, Vector2Scale(direction, 300.0f), bulletRotation});
             bulletRects.push_back({center.x, center.y, (float)bulletTexture.width, (float)bulletTexture.height});
             shootTimer = 1.0f / fireRate;
