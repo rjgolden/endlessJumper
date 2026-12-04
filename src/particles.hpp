@@ -18,6 +18,7 @@ struct Particle {
     Rectangle dest{};
     Vector2 origin{};
     float radius{16.0f};
+    float previousY{};
 };
 
 class Particles {

@@ -26,8 +26,10 @@ Enemies::~Enemies(){
 
 void Enemies::resetEnemies() {
     for(int i{}; i<Globals::enemyCount; i++){
-        float x{static_cast<float>(GetRandomValue(170, 600))};
-        float y{static_cast<float>(GetRandomValue(0, 540))};
+        //float x{static_cast<float>(GetRandomValue(170, 600))};
+        //float y{static_cast<float>(GetRandomValue(0, 540))};
+        float x = Globals::screenWidth/2.0f;
+        float y = 100.0f;
         enemyArr[i].position.x = x;
         enemyArr[i].position.y = y;
         enemyArr[i].currentState = Enemy::State::IDLE;
