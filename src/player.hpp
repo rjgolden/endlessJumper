@@ -33,7 +33,7 @@ class Player {
         void getMovementInputKeyboard();
         void getMovementInputController();
         
-        Vector2 position{480.0f, 440.0f}; // center of player (not sprite top-left)
+        Vector2 position{Globals::startingPosition}; // center of player (not sprite top-left)
         Vector2 velocity{};
 
         bool debugMovement{false};

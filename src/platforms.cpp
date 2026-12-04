@@ -8,9 +8,9 @@ Platforms::Platforms() {
 void Platforms::resetPlatforms() {
 
     platformArr[0].rect = {
-        static_cast<float>(GetRandomValue(170, 720)),  // x
-        static_cast<float>(GetRandomValue(380, 440)),  // y
-        static_cast<float>(GetRandomValue(200, 300)),  // w
+        static_cast<float>(GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 110.0f)),  // x
+        static_cast<float>(GetRandomValue(175, 200)),  // y
+        static_cast<float>(GetRandomValue(90, 100)),  // w
         platformHeight                                 // h
     };
 
@@ -19,19 +19,19 @@ void Platforms::resetPlatforms() {
         platformArr[i].onPlatform = false;
         platformArr[i].falsePlatform = false;
         platformArr[i].goldNuggetsOnPlatform = false;
-        if(GetRandomValue(1, 10) == 1) platformArr[i].falsePlatform = true; // 10% chances
+        //if(GetRandomValue(1, 10) == 1) platformArr[i].falsePlatform = true; // 10% chances
     }
 
 }
 
 Rectangle Platforms::generatePlatform(const Rectangle& previous) {
-    float x{static_cast<float>(GetRandomValue(170, 520))};
-    float y{previous.y - static_cast<float>(GetRandomValue(80, 100))};
-    float width{static_cast<float>(GetRandomValue(130, 230))};
+    float x{static_cast<float>(GetRandomValue(Globals::leftEdge + 16.0f, Globals::rightEdge - 132.0f))};
+    float y{previous.y - static_cast<float>(GetRandomValue(90, 100))};
+    float width{static_cast<float>(GetRandomValue(90, 100))};
     
     // Keep horizontal distance from the previous platform
-    if (std::abs(x - previous.x) < spacing) {
-        x = previous.x + (x >= previous.x ? spacing : -spacing);
+    if (std::abs(x - previous.x) < horizantleSpacing) {
+        x = previous.x + (x >= previous.x ? horizantleSpacing : -horizantleSpacing);
     }
 
     x = std::clamp(x, 170.0f, 740.0f);

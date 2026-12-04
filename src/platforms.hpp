@@ -24,8 +24,8 @@ class Platforms {
 
     private:
 
-        float spacing{40.0f};
-        float platformHeight{32.0f};
+        float horizantleSpacing{40.0f};
+        float platformHeight{16.0f};
         Color platformColor{};
 
 };

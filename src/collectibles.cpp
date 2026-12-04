@@ -5,13 +5,13 @@ Collectibles::Collectibles(){
 }
 
 void Collectibles::resetCollectibles(){
-    float currentY = -5400;
+    float currentY = Globals::ceilingHeight + 1080.0f;
     for(int i{}; i<Globals::collectibleCount; i++){
-        float x{static_cast<float>(GetRandomValue(170, 600))};
+        float x{static_cast<float>(GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f))};
         float y{currentY - static_cast<float>(GetRandomValue(80, 100))};
         collectiblePositions[i] = {x, y};
         collectibleArr[i].position = collectiblePositions[i];
-        currentY += 540.0f;
+        currentY += Globals::screenHeight;
     }
 }
 

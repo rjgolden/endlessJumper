@@ -270,29 +270,31 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem&
         if(platform.falsePlatform) continue;
         if(movingDown) continue;
 
-        float platformTop = platform.rect.y;
         float playerBottom = position.y + halfHeight;
+        float previousBottom = previousY + halfHeight;
+        float platformTop = platform.rect.y;
 
-        bool horizontalCollision = position.x + halfWidth > platform.rect.x && position.x - halfWidth < platform.rect.x + platform.rect.width;
-        bool nearPlatform = std::abs(playerBottom - platformTop) < 5.0f;
+        bool horizontalCollision = (position.x + halfWidth > platform.rect.x) && (position.x - halfWidth < platform.rect.x + platform.rect.width);
+        bool crossedPlatform = (previousBottom <= platformTop) && (playerBottom >= platformTop);
+        bool falling = velocity.y > 0.0f;
 
-        if (horizontalCollision && nearPlatform && velocity.y >= 0.0f)
-        {   
-            position.y = platformTop - halfHeight+2.0f;
+        if (horizontalCollision && crossedPlatform && falling)
+        {
+            position.y = platformTop - halfHeight;
             velocity.y = 0.0f;
 
             isInAir = false;
             isOnGround = true;
-            platform.onPlatform = true;
 
             leftWallJumped = true;
             rightWallJumped = true;
             isWallJumping = false;
-        
+            platform.onPlatform = true;
+
             airFriction = 0.85f;
         }
-        if(!isOnGround) {
-            platform.onPlatform = false;
+        else{
+            if(!isOnGround) platform.onPlatform = false;
         }
     }
 
@@ -412,7 +414,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem&
             TraceLog(LOG_INFO, "Entering room");
             position.x = floor.doors.doorArr[1].hitbox.x - (width/2);
             gameCamera.camera.target.x -= Globals::screenWidth;
-            gameCamera.camera.target.y = (Globals::screenHeight/2);
+            gameCamera.camera.target.y = Globals::startingPosition.y;
             inDoorArea = true;
         }
         floor.doors.doorArr[0].color = GREEN;
@@ -432,7 +434,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem&
         if(movingRight) {
             position.x = floor.doors.doorArr[0].hitbox.x + width * 1.5;
             gameCamera.camera.target.x += Globals::screenWidth;
-            gameCamera.camera.target.y = (Globals::screenHeight/2);
+            gameCamera.camera.target.y = Globals::startingPosition.y;
             inDoorArea = false;
         }
         floor.doors.doorArr[1].color = GREEN;
