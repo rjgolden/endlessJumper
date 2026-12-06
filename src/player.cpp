@@ -8,26 +8,26 @@
 
 Player::Player() {
 
-    constexpr std::array<const char*, Player::ANIMATION_COUNT> animationPaths = {{
-        "src/resources/Animations/playerIdleLeft.png",
-        "src/resources/Animations/playerIdleRight.png",
-        "src/resources/Animations/playerRunLeft.png",
-        "src/resources/Animations/playerRunRight.png",
-        "src/resources/Animations/playerAttackUp.png",
-        "src/resources/Animations/playerAttackLeft.png",
-        "src/resources/Animations/playerAttackRight.png",
-        "src/resources/Animations/playerAttackDown.png",
-        "src/resources/Animations/playerWallSlideLeft.png",
-        "src/resources/Animations/playerWallSlideRight.png",
-        "src/resources/Animations/playerJumpLeft.png",
-        "src/resources/Animations/playerJumpRight.png",
-        "src/resources/Animations/playerFallLeft.png",
-        "src/resources/Animations/playerFallRight.png"
+    constexpr std::array<const char*, animationCount> animationPaths = {{
+        "src/resources/animations/playerIdleLeft.png",
+        "src/resources/animations/playerIdleRight.png",
+        "src/resources/animations/playerRunLeft.png",
+        "src/resources/animations/playerRunRight.png",
+        "src/resources/animations/playerAttackUp.png",
+        "src/resources/animations/playerAttackLeft.png",
+        "src/resources/animations/playerAttackRight.png",
+        "src/resources/animations/playerAttackDown.png",
+        "src/resources/animations/playerWallSlideLeft.png",
+        "src/resources/animations/playerWallSlideRight.png",
+        "src/resources/animations/playerJumpLeft.png",
+        "src/resources/animations/playerJumpRight.png",
+        "src/resources/animations/playerFallLeft.png",
+        "src/resources/animations/playerFallRight.png"
     }};
 
     bulletTexture = LoadTexture("src/resources/bullet.png");
    
-    for (std::size_t i = 0; i < ANIMATION_COUNT; i++) {
+    for (std::size_t i = 0; i < animationCount; i++) {
         m_textures[i] = LoadTexture(animationPaths[i]);
         int frameCount = m_textures[i].width / 32.0f;
         m_animations[i] = AnimationClip{&m_textures[i], frameCount, 12.0f, true, false};
@@ -375,7 +375,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera, SoundSystem&
 
     for (Particle& particle : floor.particles.particlesArr) {
         if (particle.life <= 0.0f) continue;
-        bool check = CheckCollisionCircleRec(particle.pos, particle.radius, {position.x, position.y, width, height});
+        bool check = CheckCollisionCircleRec({particle.dest.x, particle.dest.y}, particle.radius*particle.scale, {position.x - halfWidth, position.y - halfHeight, width, height});
         if(check) {
             //TraceLog(LOG_INFO, "Gold Collected!");
             particle.life = 0.0f;
@@ -523,7 +523,7 @@ void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera, SoundSy
     }
 
     for(Enemy& enemy : floor.enemies.enemyArr){
-        if(enemy.currentState == Enemy::State::DEAD) continue;
+        if(enemy.currentState == enemyState::DEAD) continue;
         for (int i = static_cast<int>(bullets.size()) - 1; i >= 0; --i) {    
             if(CheckCollisionCircles(enemy.position, enemy.radius, {bullets[i].position.x - (bulletTexture.width/2), bullets[i].position.y}, bullets[i].radius)){
 
@@ -548,7 +548,7 @@ void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera, SoundSy
                 if(enemy.currentHealth <= 0.0f) {
                     //floor.particles.explode(enemy.position, RED, rand() % floor.particles.particleTextures.size()); //blood
                     floor.particles.explodeNuggets(enemy.position, WHITE, 0);
-                    enemy.currentState = Enemy::State::DEAD;
+                    enemy.currentState = enemyState::DEAD;
                 }
             }
         }
@@ -610,26 +610,26 @@ void Player::getShootingInputController() {
 }
 
 void Player::updateAnimationState() {
-    State next = lastDirection ? State::IDLE_RIGHT : State::IDLE_LEFT;
+    playerState next = lastDirection ? playerState::IDLE_RIGHT : playerState::IDLE_LEFT;
     
-    if (shootingUp)                         next = State::ATTACK_UP;
-    else if (shootingDown)                  next = State::ATTACK_DOWN;
-    else if (isSlidingLeft)                 next = State::SLIDE_LEFT;
-    else if (isSlidingRight)                next = State::SLIDE_RIGHT;
-    else if (shootingLeft && !isSlidingLeft)  next = State::ATTACK_LEFT;
-    else if (shootingRight && !isSlidingRight) next = State::ATTACK_RIGHT;
-    else if (!lastDirection && isInAir && velocity.y >= 0.0f)  next = State::FALL_LEFT;
-    else if (lastDirection && isInAir && velocity.y >= 0.0f)  next = State::FALL_RIGHT;
-    else if(isInAir && velocity.y >= 0.0f)  next = State::FALL_RIGHT;
-    else if (movingLeft && isInAir)         next = State::JUMP_LEFT;
-    else if (movingRight && isInAir)        next = State::JUMP_RIGHT;
-    else if (movingLeft)                    next = State::MOVE_LEFT; 
-    else if (movingRight)                   next = State::MOVE_RIGHT;
+    if (shootingUp)                         next = playerState::ATTACK_UP;
+    else if (shootingDown)                  next = playerState::ATTACK_DOWN;
+    else if (isSlidingLeft)                 next = playerState::SLIDE_LEFT;
+    else if (isSlidingRight)                next = playerState::SLIDE_RIGHT;
+    else if (shootingLeft && !isSlidingLeft)  next = playerState::ATTACK_LEFT;
+    else if (shootingRight && !isSlidingRight) next = playerState::ATTACK_RIGHT;
+    else if (!lastDirection && isInAir && velocity.y >= 0.0f)  next = playerState::FALL_LEFT;
+    else if (lastDirection && isInAir && velocity.y >= 0.0f)  next = playerState::FALL_RIGHT;
+    else if(isInAir && velocity.y >= 0.0f)  next = playerState::FALL_RIGHT;
+    else if (movingLeft && isInAir)         next = playerState::JUMP_LEFT;
+    else if (movingRight && isInAir)        next = playerState::JUMP_RIGHT;
+    else if (movingLeft)                    next = playerState::MOVE_LEFT; 
+    else if (movingRight)                   next = playerState::MOVE_RIGHT;
 
     setAnimationState(next);
 }
 
-void Player::setAnimationState(State newState) {
+void Player::setAnimationState(playerState newState) {
     if (newState == currentState) return;
 
     currentState = newState;

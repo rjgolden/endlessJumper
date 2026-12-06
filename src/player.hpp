@@ -11,6 +11,13 @@ class Floor;
 class GameCamera;
 class SoundSystem;
 
+enum class playerState {IDLE_LEFT, IDLE_RIGHT, MOVE_LEFT, MOVE_RIGHT, 
+                         ATTACK_UP, ATTACK_LEFT, ATTACK_RIGHT, ATTACK_DOWN,
+                         SLIDE_LEFT, SLIDE_RIGHT,
+                         JUMP_LEFT, JUMP_RIGHT,
+                         FALL_LEFT, FALL_RIGHT,
+                         COUNT};
+
 class Player {
 
     public:
@@ -101,20 +108,13 @@ class Player {
         bool leftWallJumped{true};
         bool rightWallJumped{true};
 
-        enum class State {IDLE_LEFT, IDLE_RIGHT, MOVE_LEFT, MOVE_RIGHT, 
-                         ATTACK_UP, ATTACK_LEFT, ATTACK_RIGHT, ATTACK_DOWN,
-                         SLIDE_LEFT, SLIDE_RIGHT,
-                         JUMP_LEFT, JUMP_RIGHT,
-                         FALL_LEFT, FALL_RIGHT,
-                         COUNT};
-
-        static constexpr std::size_t ANIMATION_COUNT = static_cast<std::size_t>(State::COUNT);
+        static constexpr std::size_t animationCount = static_cast<std::size_t>(playerState::COUNT);
 
         void updateAnimationState();
-        void setAnimationState(State newState);
+        void setAnimationState(playerState newState);
 
-        std::array<Texture2D, ANIMATION_COUNT> m_textures{};
-        std::array<AnimationClip, ANIMATION_COUNT> m_animations{};
+        std::array<Texture2D, animationCount> m_textures{};
+        std::array<AnimationClip, animationCount> m_animations{};
         Animator animator;
-        State currentState{State::IDLE_RIGHT};
+        playerState currentState{playerState::IDLE_RIGHT};
 };

@@ -13,6 +13,7 @@
 int main() {
 
     InitWindow(Globals::screenWidth, Globals::screenHeight, "meatJumpShooter");
+    ChangeDirectory(GetApplicationDirectory());
     InitAudioDevice();
     {
         

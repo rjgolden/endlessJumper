@@ -5,8 +5,8 @@
 SoundSystem::SoundSystem(){
     AttachAudioMixedProcessor(ProcessAudio);
     constexpr std::array<const char*, 2> soundPaths = {{
-        "src/resources/Sounds/bulletThrow.wav",
-        "src/resources/Sounds/bulletBreak.wav"
+        "src/resources/sounds/bulletThrow.wav",
+        "src/resources/sounds/bulletBreak.wav"
     }};
 
     for (std::size_t i = 0; i < 2; i++) {
@@ -14,7 +14,7 @@ SoundSystem::SoundSystem(){
     }
 
     constexpr std::array<const char*, 1> musicPaths = {{
-        "src/resources/Music/background.wav",
+        "src/resources/music/background.wav",
     }};
 
     for (std::size_t i = 0; i < 1; i++) {

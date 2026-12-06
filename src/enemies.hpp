@@ -4,13 +4,14 @@
 #include "globals.hpp"
 #include "animator.hpp"
 
+enum class enemyState {IDLE, CHASE, DEAD, COUNT};
+
 struct Enemy {
     Vector2 position{};
     Vector2 velocity{75.0f, 75.0f};
     Vector2 knockbackVelocity{};
     Rectangle healthBarRect{};
-    enum class State {IDLE, CHASE, DEAD, COUNT};
-    State currentState{State::CHASE}; 
+    enemyState currentState{enemyState::CHASE}; 
     float radius{16.0f};
     float attackRadius{270.0f};
     float maxHealth{20.0f};
@@ -33,12 +34,10 @@ class Enemies {
         Rectangle generateEnemies(const Rectangle& previous);
         std::array<Enemy, Globals::enemyCount> enemyArr{};
 
-
-        static constexpr std::size_t ANIMATION_COUNT = static_cast<std::size_t>(Enemy::State::COUNT);
+        static constexpr std::size_t animtationCount = static_cast<std::size_t>(enemyState::COUNT);
 
         void updateAnimationState();
-        void setAnimationState(Enemy::State newState, Enemy& enemy);
-
-        std::array<Texture2D, ANIMATION_COUNT> m_textures{};
-        std::array<AnimationClip, ANIMATION_COUNT> m_animations{};
+        void setAnimationState(enemyState newState, Enemy& enemy);
+        std::array<Texture2D, animtationCount> m_textures{};
+        std::array<AnimationClip, animtationCount> m_animations{};
 };

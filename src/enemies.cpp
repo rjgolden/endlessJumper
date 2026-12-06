@@ -4,13 +4,13 @@
 Enemies::Enemies(){
     
     TraceLog(LOG_INFO, "Enemies constructor called");
-    constexpr std::array<const char*, Enemies::ANIMATION_COUNT> animationPaths = {{
-        "src/resources/Animations/flyEnemy.png",
-        "src/resources/Animations/flyEnemy.png",
-        "src/resources/Animations/flyEnemy.png"
+    constexpr std::array<const char*, animtationCount> animationPaths = {{
+        "src/resources/animations/flyEnemy.png",
+        "src/resources/animations/flyEnemy.png",
+        "src/resources/animations/flyEnemy.png"
     }};
 
-    for (std::size_t i = 0; i < ANIMATION_COUNT; i++) {
+    for (std::size_t i = 0; i < animtationCount; i++) {
         m_textures[i] = LoadTexture(animationPaths[i]);
         int frameCount = m_textures[i].width / 16.0f;
         m_animations[i] = AnimationClip{&m_textures[i], frameCount, 12.0f, true, false};
@@ -32,7 +32,7 @@ void Enemies::resetEnemies() {
         float y = 100.0f;
         enemyArr[i].position.x = x;
         enemyArr[i].position.y = y;
-        enemyArr[i].currentState = Enemy::State::IDLE;
+        enemyArr[i].currentState = enemyState::IDLE;
         enemyArr[i].currentHealth = enemyArr[i].maxHealth;
         enemyArr[i].healthBarRect = {x-16.0f, y-32.0f, 32.0f, 10.0f};
         enemyArr[i].animator.play(m_animations[0]);
@@ -43,7 +43,7 @@ void Enemies::chasePlayer(Vector2 &playerPosition){
     float deltaTime = GetFrameTime();
      for (Enemy& enemy : enemyArr) {
 
-        if(enemy.currentState == Enemy::State::DEAD) continue;
+        if(enemy.currentState == enemyState::DEAD) continue;
 
         float dx = playerPosition.x - enemy.position.x;
         float dy = playerPosition.y - enemy.position.y;
@@ -54,10 +54,10 @@ void Enemies::chasePlayer(Vector2 &playerPosition){
         } 
 
         bool check = CheckCollisionCircleRec(enemy.position, enemy.attackRadius, {playerPosition.x, playerPosition.y, 32.0f, 32.0f}); 
-        if(check) enemy.currentState = Enemy::State::CHASE;
-        else enemy.currentState = Enemy::State::IDLE;
+        if(check) enemy.currentState = enemyState::CHASE;
+        else enemy.currentState = enemyState::IDLE;
 
-        if(enemy.currentState == Enemy::State::CHASE){
+        if(enemy.currentState == enemyState::CHASE){
             enemy.position.x += (dx * enemy.velocity.x) * deltaTime;
             enemy.position.y += (dy * enemy.velocity.y) * deltaTime;
         }
@@ -77,7 +77,7 @@ void Enemies::chasePlayer(Vector2 &playerPosition){
 void Enemies::drawEnemies(){
    
     for (Enemy& enemy : enemyArr) {
-         if(enemy.currentState == Enemy::State::DEAD) continue;
+         if(enemy.currentState == enemyState::DEAD) continue;
         
          AnimationClip& clip = m_animations[static_cast<int>(enemy.currentState)];
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
@@ -106,15 +106,15 @@ void Enemies::drawHealthBars(Enemy& enemy){
 
 void Enemies::updateAnimationState() {
     for(Enemy& enemy : enemyArr){
-        if (enemy.currentState == Enemy::State::DEAD) continue;
-        Enemy::State next = Enemy::State::CHASE;
+        if (enemy.currentState == enemyState::DEAD) continue;
+        enemyState next = enemyState::CHASE;
         //set states here s
         setAnimationState(next, enemy);
         enemy.animator.update(GetFrameTime());
     }
 }
 
-void Enemies::setAnimationState(Enemy::State newState, Enemy& enemy) {
+void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
     if (newState == enemy.currentState) return;
     enemy.currentState = newState;
     enemy.animator.play(m_animations[static_cast<std::size_t>(newState)]);
