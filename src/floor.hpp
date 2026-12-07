@@ -22,7 +22,7 @@ class Floor {
 
         void drawBackground();
         void resetGame(Player &player, GameCamera &gameCamera);
-        void update(Player& player, GameCamera& gameCamera);
+        void update(Player& player, GameCamera& gameCamera, float deltaTime);
         void drawCompleteZone();
         float getEndHeight();
 

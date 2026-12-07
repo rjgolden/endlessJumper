@@ -15,11 +15,11 @@ class Player {
         Player();
         ~Player();
 
-        void update(Floor& floor, GameCamera& gameCamera);
-        void updateMovement();
+        void update(Floor& floor, GameCamera& gameCamera, float deltaTime);
+        void updateMovement(float deltaTime);
         void updateMovementDebug();
         void checkCollisions(Floor& floor, GameCamera& gameCamera);
-        void shootBullets();
+        void shootBullets(float deltaTime);
         void checkBulletCollisions(Floor& floor, GameCamera& gameCamera);
 
         void drawPlayer();

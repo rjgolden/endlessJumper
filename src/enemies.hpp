@@ -24,9 +24,9 @@ class Enemies {
     
         Enemies();
         ~Enemies();
-        void update(Vector2 &playerPosition);
+        void update(Vector2 &playerPosition, float deltaTime);
         void resetEnemies();
-        void chasePlayer(Vector2 &playerPosition);
+        void chasePlayer(Vector2 &playerPosition, float deltaTime);
         void drawEnemies();
         void drawHealthBars(Enemy& enemy);
         

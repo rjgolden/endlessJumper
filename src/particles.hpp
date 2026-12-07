@@ -22,7 +22,7 @@ class Particles {
         Particles();
         ~Particles();
 
-        void updateParticles(Platforms& platforms);
+        void updateParticles(Platforms& platform, float deltaTime);
         void drawParticles();
         void resetParticles();
         void explodeNuggets(Vector2 position, Color tint, int textureIndex);

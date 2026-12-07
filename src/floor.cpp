@@ -35,9 +35,8 @@ void Floor::resetGame(Player& player, GameCamera& gameCamera){
     ascending = true;
 }
 
-void Floor::update(Player& player, GameCamera& gameCamera){
+void Floor::update(Player& player, GameCamera& gameCamera, float deltaTime){
 
-    float deltaTime = GetFrameTime();
     // Match camera speed to player velocity
     float speed = fabs(player.velocity.y);
     float followSpeed = 1.55f + speed * 0.15f;
@@ -56,8 +55,8 @@ void Floor::update(Player& player, GameCamera& gameCamera){
             resetGame(player, gameCamera);
     }
 
-    enemies.update(player.position);
-    particles.updateParticles(platforms);    
+    enemies.update(player.position, deltaTime);
+    particles.updateParticles(platforms, deltaTime);    
     // Follow target or player 
     if(player.debugMovement){
         gameCamera.camera.target.x += (player.position.x - gameCamera.camera.target.x) * deltaTime;

@@ -11,23 +11,23 @@ Player::Player() {}
 
 Player::~Player() {}
 
-void Player::update(Floor& floor,  GameCamera& gameCamera) {
+void Player::update(Floor& floor,  GameCamera& gameCamera, float deltaTime) {
     
     if(debugMovement) {
         updateMovementDebug();
     }   
     else{
-        updateMovement();
+        updateMovement(deltaTime);
         checkCollisions(floor, gameCamera);
     }
     
     getShootingInputKeyboard();
     if (IsGamepadAvailable(0)) getShootingInputController();
 
-    shootBullets();
+    shootBullets(deltaTime);
     checkBulletCollisions(floor, gameCamera);
     updateAnimationState(); 
-    Assets::playerAnimator.update(GetFrameTime());
+    Assets::playerAnimator.update(deltaTime);
 }
 
 void Player::updateMovementDebug(){
@@ -38,10 +38,8 @@ void Player::updateMovementDebug(){
     if(movingDown) position.y += 5.0f;
 }
 
-void Player::updateMovement(){
+void Player::updateMovement(float deltaTime){
 
-    float deltaTime = GetFrameTime();
-    deltaTime = std::min(deltaTime, 0.05f);
     const float frameScale = deltaTime * Globals::referenceFPS;
     Vector2 appliedForces = {0.0f, gravity};
 
@@ -417,11 +415,9 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
 }
 
-void Player::shootBullets(){
+void Player::shootBullets(float deltaTime){
 
-    float deltaTime = GetFrameTime();
     shootTimer -= deltaTime;
-
     Vector2 center{position.x, position.y};
 
     if (shootTimer <= 0.0f) {

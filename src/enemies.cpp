@@ -23,8 +23,7 @@ void Enemies::resetEnemies() {
     }
 }
 
-void Enemies::chasePlayer(Vector2 &playerPosition){
-    float deltaTime = GetFrameTime();
+void Enemies::chasePlayer(Vector2 &playerPosition, float deltaTime){
      for (Enemy& enemy : enemyArr) {
 
         if(enemy.currentState == enemyState::DEAD) continue;
@@ -104,7 +103,7 @@ void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
     enemy.animator.play(Assets::enemyAnimations[static_cast<std::size_t>(newState)]);
 }
 
-void Enemies::update(Vector2 &playerPosition){
-    chasePlayer(playerPosition);
+void Enemies::update(Vector2 &playerPosition, float deltaTime){
+    chasePlayer(playerPosition, deltaTime);
     updateAnimationState(); 
 }

@@ -7,7 +7,7 @@ class Game {
 public:
     void run();
 private:
-    void update(float dt);
+    void update(float deltaTime);
     void draw();
     void drawUI(); 
 

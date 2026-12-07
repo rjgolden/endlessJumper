@@ -34,8 +34,7 @@ void Particles::resetParticles(){
     }
 }
 
-void Particles::updateParticles(Platforms& platforms) {
-    float deltaTime = GetFrameTime();
+void Particles::updateParticles(Platforms& platforms, float deltaTime) {
     for (Particle& particle : particlesArr) {
         if (particle.life > 0.0f) {
 
