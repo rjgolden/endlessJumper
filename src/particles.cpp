@@ -1,23 +1,11 @@
 #include <cmath>
 #include "particles.hpp"
 #include "globals.hpp"
-#include "floor.hpp"
+#include "assets.hpp"
 
-Particles::Particles(){
-     constexpr std::array<const char*, goldTextureCount> goldTexturePaths = {{
-        "src/resources/goldNugget.png",
-    }};
+Particles::Particles(){}
 
-     for (std::size_t i = 0; i < goldTextureCount; i++) {
-        goldTextures[i] = LoadTexture(goldTexturePaths[i]);
-    }
-}
-
-Particles::~Particles(){
-     for (Texture2D& texture : goldTextures) {
-        if (texture.id != 0) UnloadTexture(texture);
-    }
-}
+Particles::~Particles(){}
 
 void Particles::explodeNuggets(Vector2 position, Color tint, int textureIndex) {
     for (int i{0}; i < nuggetDropCount; i++) {
@@ -46,14 +34,15 @@ void Particles::resetParticles(){
     }
 }
 
-void Particles::drawParticles(Floor& floor) {
+void Particles::updateParticles(Platforms& platforms) {
     float deltaTime = GetFrameTime();
     for (Particle& particle : particlesArr) {
         if (particle.life > 0.0f) {
 
-            Texture2D& texture = goldTextures[particle.textureIndex];
+            Texture2D& texture = Assets::goldNuggetTextures[particle.textureIndex];
             float halfWidth = texture.width/2;
             float halfHeight = texture.height/2;
+            particle.previousY = particle.position.y;
             particle.velocity.y += gravity * deltaTime;
             particle.position.x += particle.velocity.x * deltaTime; 
             particle.position.y += particle.velocity.y * deltaTime;
@@ -80,7 +69,7 @@ void Particles::drawParticles(Floor& floor) {
 
             }
             
-            for (Platform& platform : floor.platforms.platformArr) {
+            for (Platform& platform : platforms.platformArr) {
 
                 if(platform.falsePlatform) continue;
 
@@ -97,18 +86,25 @@ void Particles::drawParticles(Floor& floor) {
                     particle.velocity.y = 0.0f;
                 }
             }
-
-            particle.previousY = particle.position.y;
-            particle.source = {0.0f, 0.0f, static_cast<float>(texture.width), static_cast<float>(texture.height)};
-            particle.dest = {particle.position.x, particle.position.y, texture.width * particle.scale, texture.height * particle.scale};
-            particle.origin = {halfWidth * particle.scale, halfHeight * particle.scale};
-            DrawTexturePro(texture, particle.source, particle.dest, particle.origin, particle.rotation, particle.tint);
-
-            // Collision hitbox (not rotated)
-            DrawRectangleLines(particle.dest.x, particle.dest.y, texture.width * particle.scale, texture.height * particle.scale, RED);
-            // Collectible hitbox 
-            DrawCircleLines(particle.dest.x, particle.dest.y, particle.radius*particle.scale, YELLOW);
-
         }
+    }
+}
+
+void Particles::drawParticles() {
+    for (Particle& particle : particlesArr) {
+        if (particle.life <= 0.0f) continue;
+        Texture2D& texture = Assets::goldNuggetTextures[particle.textureIndex];
+        float halfWidth = texture.width / 2.0f;
+        float halfHeight = texture.height / 2.0f;
+
+        Rectangle source = {0.0f, 0.0f, static_cast<float>(texture.width), static_cast<float>(texture.height)};
+        Rectangle dest = {particle.position.x, particle.position.y, texture.width * particle.scale, texture.height * particle.scale};
+        Vector2 origin = {halfWidth * particle.scale, halfHeight * particle.scale};
+        
+        DrawTexturePro(texture, source, dest, origin, particle.rotation, particle.tint);
+        // Collision hitbox (not rotated)
+        DrawRectangleLines(particle.position.x, particle.position.y, texture.width * particle.scale, texture.height * particle.scale, RED);
+        // Collectible hitbox 
+        DrawCircleLines(particle.position.x, particle.position.y, particle.radius*particle.scale, YELLOW);
     }
 }

@@ -6,9 +6,7 @@
 struct Platform {
     Rectangle rect{};
     bool onPlatform{};
-    bool goldNuggetsOnPlatform{};
     bool falsePlatform{};
-    bool breakablePlatform{};
 };
 
 class Platforms {

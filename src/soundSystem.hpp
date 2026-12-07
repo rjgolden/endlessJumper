@@ -9,8 +9,6 @@ class SoundSystem {
         ~SoundSystem() = default;
 
         static void ProcessAudio(void *buffer, unsigned int frames);
-        std::array<Sound, 2> sounds{};
-        std::array<Music, 1> musicTracks{};
 
     private:
         static float m_exponent;                 // Audio exponentiation value

@@ -51,8 +51,8 @@ void Animator::draw(Vector2 position, float rotation) {
 
     if (clip.frameCount <= 0 || clip.texture->id == 0) return;
 
-    const float frameWidth = static_cast<float>(clip.texture->width) / clip.frameCount;
-    const float frameHeight = static_cast<float>(clip.texture->height);
+    const float frameWidth = clip.texture->width / clip.frameCount;
+    const float frameHeight = clip.texture->height;
 
     Rectangle source = {currentFrame*frameWidth, 0.0f,frameWidth,  frameHeight};
 

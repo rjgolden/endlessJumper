@@ -7,8 +7,8 @@ Collectibles::Collectibles(){
 void Collectibles::resetCollectibles(){
     float currentY = Globals::ceilingHeight + 1080.0f;
     for(int i{}; i<Globals::collectibleCount; i++){
-        float x{static_cast<float>(GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f))};
-        float y{currentY - static_cast<float>(GetRandomValue(80, 100))};
+        float x = GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);
+        float y = currentY - (GetRandomValue(80, 100));
         collectiblePositions[i] = {x, y};
         collectibleArr[i].position = collectiblePositions[i];
         currentY += Globals::screenHeight;

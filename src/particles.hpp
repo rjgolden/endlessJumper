@@ -1,10 +1,7 @@
 #pragma once
 #include "raylib.h"
 #include <array>
-
-class Floor;
-class Platform;
-class Platforms;
+#include "platforms.hpp"
 
 struct Particle { 
     Vector2 position{}; 
@@ -16,9 +13,6 @@ struct Particle {
     float radius{};
     int textureIndex{}; 
     float previousY{};
-    Rectangle source{};
-    Rectangle dest{};
-    Vector2 origin{};
 };
 
 class Particles {
@@ -28,17 +22,17 @@ class Particles {
         Particles();
         ~Particles();
 
-        void drawParticles(Floor& floor);
+        void updateParticles(Platforms& platforms);
+        void drawParticles();
         void resetParticles();
         void explodeNuggets(Vector2 position, Color tint, int textureIndex);
 
-        std::array<Texture2D, 1> goldTextures;
         std::array<Particle, 1000> particlesArr;
 
     private:
     
-        float gravity = 300.0f;
-        int nuggetDropCount = 10;
-        static constexpr int goldTextureCount = 1;
+        float gravity{300.0f};
+        int nuggetDropCount{10};
+        static constexpr int goldTextureCount{1};
 
 };

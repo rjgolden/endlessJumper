@@ -1,0 +1,139 @@
+#include "assets.hpp"
+#include "globals.hpp"
+
+namespace Assets {
+
+    SoundSystem soundSystem{};
+    std::array<Sound, 2> sounds{};
+    std::array<Music, 1> musicTracks{};
+
+    std::array<Texture2D, playerAnimationCount> playerTextures{};
+    Animator playerAnimator{};
+    std::array<AnimationClip, playerAnimationCount> playerAnimations{};
+
+    std::array<Texture2D, enemyAnimationCount> enemyTextures{};
+    Animator enemyAnimator{};
+    std::array<AnimationClip, enemyAnimationCount> enemyAnimations{};
+
+    std::array<Texture2D, goldTextureCount> goldNuggetTextures{};
+
+    RenderTexture2D target{};
+    RenderTexture2D lightMap{};
+    Texture2D bulletTexture{};
+    Texture2D wallTile{};
+    Texture2D shopBackground{};
+    Texture2D background1{};
+    Texture2D background2{};
+
+}
+
+void Assets::LoadAssets() {
+
+    std::array<const char*, playerAnimationCount> playerAimationPaths = {{
+            "src/resources/animations/playerIdleLeft.png",
+            "src/resources/animations/playerIdleRight.png",
+            "src/resources/animations/playerRunLeft.png",
+            "src/resources/animations/playerRunRight.png",
+            "src/resources/animations/playerAttackUp.png",
+            "src/resources/animations/playerAttackLeft.png",
+            "src/resources/animations/playerAttackRight.png",
+            "src/resources/animations/playerAttackDown.png",
+            "src/resources/animations/playerWallSlideLeft.png",
+            "src/resources/animations/playerWallSlideRight.png",
+            "src/resources/animations/playerJumpLeft.png",
+            "src/resources/animations/playerJumpRight.png",
+            "src/resources/animations/playerFallLeft.png",
+            "src/resources/animations/playerFallRight.png"
+    }};
+
+    for (std::size_t i = 0; i < playerAnimationCount; i++) {
+        playerTextures[i] = LoadTexture(playerAimationPaths[i]);
+        int frameCount = playerTextures[i].width / 32.0f;
+        playerAnimations[i] = AnimationClip{&playerTextures[i], frameCount, 12.0f, true, false};
+    }
+
+    constexpr std::array<const char*, enemyAnimationCount> enemyAnimationPaths = {{
+        "src/resources/animations/flyEnemy.png",
+        "src/resources/animations/flyEnemy.png",
+        "src/resources/animations/flyEnemy.png"
+    }};
+
+    for (std::size_t i = 0; i < enemyAnimationCount; i++) {
+        enemyTextures[i] = LoadTexture(enemyAnimationPaths[i]);
+        int frameCount = enemyTextures[i].width / 16.0f;
+        enemyAnimations[i] = AnimationClip{&enemyTextures[i], frameCount, 12.0f, true, false};
+    }
+
+    constexpr std::array<const char*, goldTextureCount> goldTexturePaths = {{
+        "src/resources/goldNugget.png",
+    }};
+
+     for (std::size_t i = 0; i < goldTextureCount; i++) {
+        goldNuggetTextures[i] = LoadTexture(goldTexturePaths[i]);
+    }
+
+    lightMap = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
+    target = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
+    bulletTexture = LoadTexture("src/resources/bullet.png");
+    background1 = LoadTexture("src/resources/bg1.png");
+    background2 = LoadTexture("src/resources/bg2.png");
+    shopBackground = LoadTexture("src/resources/shopBackground.png");
+    wallTile = LoadTexture("src/resources/wallTile.png");
+
+    SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
+    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
+
+}
+
+void Assets::LoadSounds(){
+    AttachAudioMixedProcessor(soundSystem.ProcessAudio);
+    constexpr std::array<const char*, 2> soundPaths = {{
+        "src/resources/sounds/bulletThrow.wav",
+        "src/resources/sounds/bulletBreak.wav"
+    }};
+
+    for (std::size_t i = 0; i < 2; i++) {
+        sounds[i] = LoadSound(soundPaths[i]);
+    }
+
+    constexpr std::array<const char*, 1> musicPaths = {{
+        "src/resources/music/background.wav",
+    }};
+
+    for (std::size_t i = 0; i < 1; i++) {
+        musicTracks[i] = LoadMusicStream(musicPaths[i]);
+        SetMusicVolume(musicTracks[0], 0.5f);
+        musicTracks[i].looping = true;
+        PlayMusicStream(musicTracks[i]);
+    }
+}
+
+void Assets::UnloadAssets(){
+    for (Texture2D& texture : playerTextures) {
+        if (texture.id != 0) UnloadTexture(texture);
+    }
+    for (Texture2D& texture : enemyTextures) {
+        if (texture.id != 0) UnloadTexture(texture);
+    }
+    for (Texture2D& texture : goldNuggetTextures) {
+        if (texture.id != 0) UnloadTexture(texture);
+    }
+    
+    if (wallTile.id != 0) UnloadTexture(wallTile);
+    if (shopBackground.id != 0) UnloadTexture(shopBackground);
+    if (background2.id != 0) UnloadTexture(background2);
+    if (background1.id != 0) UnloadTexture(background1);
+    if (bulletTexture.id != 0) UnloadTexture(bulletTexture);
+    if (target.id != 0) UnloadRenderTexture(target);
+    if (lightMap.id != 0) UnloadRenderTexture(lightMap);
+
+}
+
+void Assets::UnloadSounds() {
+    for (Sound& sound : sounds) {
+        UnloadSound(sound);
+    }
+    for (Music& track : musicTracks) {
+        UnloadMusicStream(track);
+    }
+}

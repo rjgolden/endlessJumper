@@ -1,4 +1,5 @@
 #pragma once
+#include "assets.hpp"
 #include "platforms.hpp"
 #include "gameCamera.hpp"
 #include "globals.hpp"
@@ -19,14 +20,14 @@ class Floor {
         Floor();
         ~Floor();
 
-        void drawBackground(GameCamera& gameCamera);
+        void drawBackground();
         void resetGame(Player &player, GameCamera &gameCamera);
-        void update(Player& player, GameCamera& gameCamera, SoundSystem &soundSystem);
+        void update(Player& player, GameCamera& gameCamera);
         void drawCompleteZone();
         float getEndHeight();
 
         float score{0};
-        float biggestY{440.0f};
+        float biggestY{Globals::startingPosition.y};
         int deaths{0};
         bool ascending{true};
 
@@ -37,19 +38,12 @@ class Floor {
         Doors doors;
         //hazards hazards;
 
-        RenderTexture2D lightMap;
-        RenderTexture2D target;
-
     private:
 
         int currentFloor{0};
-        float endHeight{-500.0f};
-        float startingY{440.0f};
+        float endHeight{-640.0f};
+        float startingY{Globals::startingPosition.y};
        
         Rectangle completeZone{0, endHeight, Globals::screenWidth, 64.0f};
-        Texture2D background1;
-        Texture2D background2;
-        Texture2D shopBackground;
-        Texture2D wallTile;
 
 };

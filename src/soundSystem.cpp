@@ -1,29 +1,8 @@
 #include "soundSystem.hpp"
 #include <cmath>
+
 // taken from raylib - written in C style
-
-SoundSystem::SoundSystem(){
-    AttachAudioMixedProcessor(ProcessAudio);
-    constexpr std::array<const char*, 2> soundPaths = {{
-        "src/resources/sounds/bulletThrow.wav",
-        "src/resources/sounds/bulletBreak.wav"
-    }};
-
-    for (std::size_t i = 0; i < 2; i++) {
-        sounds[i] = LoadSound(soundPaths[i]);
-    }
-
-    constexpr std::array<const char*, 1> musicPaths = {{
-        "src/resources/music/background.wav",
-    }};
-
-    for (std::size_t i = 0; i < 1; i++) {
-        musicTracks[i] = LoadMusicStream(musicPaths[i]);
-        SetMusicVolume(musicTracks[0], 0.5f);
-        musicTracks[i].looping = true;
-        PlayMusicStream(musicTracks[i]);
-    }
-}
+SoundSystem::SoundSystem(){}
 
 // Define static member variables
 float SoundSystem::m_exponent = 1.0f;

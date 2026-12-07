@@ -1,33 +1,17 @@
 #include "enemies.hpp"
+#include "floor.hpp"
 #include <cmath>
 
 Enemies::Enemies(){
-    
-    TraceLog(LOG_INFO, "Enemies constructor called");
-    constexpr std::array<const char*, animtationCount> animationPaths = {{
-        "src/resources/animations/flyEnemy.png",
-        "src/resources/animations/flyEnemy.png",
-        "src/resources/animations/flyEnemy.png"
-    }};
-
-    for (std::size_t i = 0; i < animtationCount; i++) {
-        m_textures[i] = LoadTexture(animationPaths[i]);
-        int frameCount = m_textures[i].width / 16.0f;
-        m_animations[i] = AnimationClip{&m_textures[i], frameCount, 12.0f, true, false};
-    }
     resetEnemies();
 }
 
-Enemies::~Enemies(){
-     for (Texture2D& texture : m_textures) {
-        if (texture.id != 0) UnloadTexture(texture);
-    }
-}
+Enemies::~Enemies(){}
 
 void Enemies::resetEnemies() {
     for(int i{}; i<Globals::enemyCount; i++){
-        //float x{static_cast<float>(GetRandomValue(170, 600))};
-        //float y{static_cast<float>(GetRandomValue(0, 540))};
+        //float x = (GetRandomValue(170, 600));
+        //float y = (GetRandomValue(0, 540));
         float x = Globals::screenWidth/2.0f;
         float y = 100.0f;
         enemyArr[i].position.x = x;
@@ -35,7 +19,7 @@ void Enemies::resetEnemies() {
         enemyArr[i].currentState = enemyState::IDLE;
         enemyArr[i].currentHealth = enemyArr[i].maxHealth;
         enemyArr[i].healthBarRect = {x-16.0f, y-32.0f, 32.0f, 10.0f};
-        enemyArr[i].animator.play(m_animations[0]);
+        enemyArr[i].animator.play(Assets::enemyAnimations[0]);
     }
 }
 
@@ -79,11 +63,11 @@ void Enemies::drawEnemies(){
     for (Enemy& enemy : enemyArr) {
          if(enemy.currentState == enemyState::DEAD) continue;
         
-         AnimationClip& clip = m_animations[static_cast<int>(enemy.currentState)];
+         AnimationClip& clip = Assets::enemyAnimations[static_cast<int>(enemy.currentState)];
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
-            float frameWidth = static_cast<float>(clip.texture->width) / clip.frameCount;
-            float frameHeight = static_cast<float>(clip.texture->height);
-            enemy.animator.draw({enemy.position.x - frameWidth * 0.5f, enemy.position.y - frameHeight * 0.5f});
+            float frameWidth = clip.texture->width / clip.frameCount;
+            float frameHeight = clip.texture->height;
+            enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
         }
 
          drawHealthBars(enemy);
@@ -117,7 +101,7 @@ void Enemies::updateAnimationState() {
 void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
     if (newState == enemy.currentState) return;
     enemy.currentState = newState;
-    enemy.animator.play(m_animations[static_cast<std::size_t>(newState)]);
+    enemy.animator.play(Assets::enemyAnimations[static_cast<std::size_t>(newState)]);
 }
 
 void Enemies::update(Vector2 &playerPosition){

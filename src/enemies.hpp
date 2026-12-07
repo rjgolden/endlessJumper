@@ -1,10 +1,9 @@
 #pragma once
 #include <array>
 #include "raylib.h"
+#include "assets.hpp"
 #include "globals.hpp"
 #include "animator.hpp"
-
-enum class enemyState {IDLE, CHASE, DEAD, COUNT};
 
 struct Enemy {
     Vector2 position{};
@@ -34,10 +33,6 @@ class Enemies {
         Rectangle generateEnemies(const Rectangle& previous);
         std::array<Enemy, Globals::enemyCount> enemyArr{};
 
-        static constexpr std::size_t animtationCount = static_cast<std::size_t>(enemyState::COUNT);
-
         void updateAnimationState();
         void setAnimationState(enemyState newState, Enemy& enemy);
-        std::array<Texture2D, animtationCount> m_textures{};
-        std::array<AnimationClip, animtationCount> m_animations{};
 };

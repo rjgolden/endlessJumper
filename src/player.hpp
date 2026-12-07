@@ -1,22 +1,12 @@
 #pragma once
-
-#include <array>
-#include <cstddef>
 #include <vector>
 #include "raylib.h"
+#include "animationConsts.hpp"
 #include "globals.hpp"
-#include "animator.hpp"
 
 class Floor;
 class GameCamera;
 class SoundSystem;
-
-enum class playerState {IDLE_LEFT, IDLE_RIGHT, MOVE_LEFT, MOVE_RIGHT, 
-                         ATTACK_UP, ATTACK_LEFT, ATTACK_RIGHT, ATTACK_DOWN,
-                         SLIDE_LEFT, SLIDE_RIGHT,
-                         JUMP_LEFT, JUMP_RIGHT,
-                         FALL_LEFT, FALL_RIGHT,
-                         COUNT};
 
 class Player {
 
@@ -25,15 +15,17 @@ class Player {
         Player();
         ~Player();
 
-        void update(Floor& floor, GameCamera& gameCamera, SoundSystem& soundSystem);
+        void update(Floor& floor, GameCamera& gameCamera);
         void updateMovement();
         void updateMovementDebug();
-        void checkCollisions(Floor& floor, GameCamera& gameCamera, SoundSystem& soundSystem);
-        void shootBullets(SoundSystem& soundSystem);
-        void checkBulletCollisions(Floor& floor, GameCamera& gameCameras, SoundSystem& soundSystem);
+        void checkCollisions(Floor& floor, GameCamera& gameCamera);
+        void shootBullets();
+        void checkBulletCollisions(Floor& floor, GameCamera& gameCamera);
 
         void drawPlayer();
         void drawBullets();
+        void updateAnimationState();
+        void setAnimationState(playerState newState);
 
         void getShootingInputKeyboard();
         void getShootingInputController();
@@ -52,7 +44,7 @@ class Player {
         float height{32.0f};
 
         float maxHorizontalVelocity{7.5f};
-        float maxDownVelocity{15.0f};
+        float maxDownVelocity{10.0f};
 
         float leftHoldTime{};
         float rightHoldTime{};
@@ -71,9 +63,8 @@ class Player {
         const float maxJumpHoldTime{14.0f / Globals::referenceFPS};
         const float jumpHoldForce{0.6f};
         
-        std::vector<Globals::Projectile> bullets;
+        std::vector<Projectile> bullets;
         std::vector<Rectangle> bulletRects;
-        Texture2D bulletTexture{};
         float bulletRotation{};
         float fireRate{4.0f};
         float shootTimer{};
@@ -108,13 +99,5 @@ class Player {
         bool leftWallJumped{true};
         bool rightWallJumped{true};
 
-        static constexpr std::size_t animationCount = static_cast<std::size_t>(playerState::COUNT);
-
-        void updateAnimationState();
-        void setAnimationState(playerState newState);
-
-        std::array<Texture2D, animationCount> m_textures{};
-        std::array<AnimationClip, animationCount> m_animations{};
-        Animator animator;
         playerState currentState{playerState::IDLE_RIGHT};
 };
