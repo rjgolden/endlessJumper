@@ -31,6 +31,8 @@ class Player {
         void getShootingInputController();
         void getMovementInputKeyboard();
         void getMovementInputController();
+
+        const Rectangle getHitbox();
         
         Vector2 position{Globals::startingPosition}; // center of player (not sprite top-left)
         Vector2 velocity{};
@@ -64,7 +66,6 @@ class Player {
         const float jumpHoldForce{0.6f};
         
         std::vector<Projectile> bullets;
-        std::vector<Rectangle> bulletRects;
         float bulletRotation{};
         float fireRate{4.0f};
         float shootTimer{};

@@ -328,7 +328,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     for(Collectible& collectible : floor.collectibles.collectibleArr){
         if(collectible.collected) continue;
-        bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, {position.x, position.y, width, height}); 
+        bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, getHitbox()); 
         if(check){
             //TraceLog(LOG_INFO, "Collected!");
             floor.score += 10;
@@ -342,7 +342,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
     for (Particle& particle : floor.particles.particlesArr) {
         if (particle.life <= 0.0f) continue;
-        bool check = CheckCollisionCircleRec({particle.position.x, particle.position.y}, particle.radius*particle.scale, {position.x - halfWidth, position.y - halfHeight, width, height});
+        bool check = CheckCollisionCircleRec(particle.position, particle.radius*particle.scale, getHitbox());
         if(check) {
             //TraceLog(LOG_INFO, "Gold Collected!");
             particle.life = 0.0f;
@@ -373,13 +373,10 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
     */
 
     // entry door
-    bool entry = CheckCollisionRecs({floor.doors.doorArr[0].hitbox.x, floor.doors.doorArr[0].hitbox.y, floor.doors.doorArr[0].hitbox.width, floor.doors.doorArr[0].hitbox.height}, 
-                                    {position.x-halfWidth, position.y-halfHeight, width, height});
-
-    if(entry) {
+    bool enter = CheckCollisionRecs(floor.doors.doorArr[0].hitbox, getHitbox());
+    if(enter) {
         if(movingLeft) {
-            TraceLog(LOG_INFO, "Entering room");
-            position.x = floor.doors.doorArr[1].hitbox.x - (width/2);
+            position.x = floor.doors.doorArr[1].hitbox.x - (width*0.5f);
             gameCamera.camera.target.x -= Globals::screenWidth;
             gameCamera.camera.target.y = Globals::startingPosition.y;
             inDoorArea = true;
@@ -393,20 +390,16 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
     }
 
     // exit door
-    bool exit = CheckCollisionRecs({floor.doors.doorArr[1].hitbox.x, floor.doors.doorArr[1].hitbox.y, floor.doors.doorArr[1].hitbox.width, floor.doors.doorArr[1].hitbox.height}, 
-                                   {position.x-halfWidth, position.y-halfHeight, width, height});
-                                      
+    bool exit = CheckCollisionRecs(floor.doors.doorArr[1].hitbox, getHitbox());                             
     if(exit) {
-        TraceLog(LOG_INFO, "Exiting room");
         if(movingRight) {
-            position.x = floor.doors.doorArr[0].hitbox.x + width * 1.5;
+            position.x = floor.doors.doorArr[0].hitbox.x + (width*0.5f);
             gameCamera.camera.target.x += Globals::screenWidth;
             gameCamera.camera.target.y = Globals::startingPosition.y;
             inDoorArea = false;
         }
         floor.doors.doorArr[1].color = GREEN;
         touchingDoor = true;
-        
     }
     else {
         floor.doors.doorArr[1].color = RED;
@@ -626,4 +619,9 @@ void Player::drawBullets() {
             bullet.rotation,
             WHITE);
     }
+}
+
+
+const Rectangle Player::getHitbox(){
+    return Rectangle{position.x-(width*0.5f), position.y-(height*0.5f), width, height};
 }

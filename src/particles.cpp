@@ -71,6 +71,7 @@ void Particles::updateParticles(Platforms& platforms, float deltaTime) {
             for (Platform& platform : platforms.platformArr) {
 
                 if(platform.falsePlatform) continue;
+                if(particle.life <= 0.0f) continue;
 
                 float platformTop = platform.rect.y;
                 float particleBottom = particle.position.y + halfHeight;
@@ -80,7 +81,7 @@ void Particles::updateParticles(Platforms& platforms, float deltaTime) {
                 bool crossedPlatform = (previousParticleBottom <= platformTop) && (particleBottom >= platformTop);
                 bool falling = particle.velocity.y > 0.0f;
 
-                if (horizontalCollision && crossedPlatform && falling && particle.life > 0.0f) {   
+                if (horizontalCollision && crossedPlatform && falling) {   
                     particle.position.y = platformTop - halfHeight;
                     particle.velocity.y = 0.0f;
                 }

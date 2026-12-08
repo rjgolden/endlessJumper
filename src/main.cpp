@@ -1,4 +1,5 @@
 #include "game.hpp"
+
 int main() {
     InitWindow(Globals::screenWidth, Globals::screenHeight, "meatJumpShooter");
     ChangeDirectory(GetApplicationDirectory());
