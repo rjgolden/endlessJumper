@@ -1,5 +1,5 @@
-#include "gameCamera.hpp"
 #include <algorithm>
+#include "gameCamera.hpp"
 
 GameCamera::GameCamera(){
     camera = {0};

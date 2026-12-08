@@ -1,22 +1,13 @@
 #include <algorithm>
-#include <cmath>
 #include "raylib.h"
-#include "palette.hpp"
-#include "player.hpp"
-#include "globals.hpp"
-#include "floor.hpp"
-#include "gameCamera.hpp"
-#include "enemies.hpp"
-#include "particles.hpp"
-#include "soundSystem.hpp"
-#include "assets.hpp"
+
 #include "game.hpp"
+#include "assets.hpp"
+#include "palette.hpp"
+#include "globals.hpp"
+#include "functions.hpp"
 
-void Game::run(){
-
-    Assets::LoadAssets();
-    Assets::LoadSounds();
-    
+void Game::run(){ // main loop that runs every frame
     while (!WindowShouldClose()) {   
         float deltaTime = GetFrameTime();                 // ALL deltaTime derived from this line
         deltaTime = std::min(GetFrameTime(), 0.05f);
@@ -37,10 +28,7 @@ void Game::update(float deltaTime){
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
     if(IsKeyPressed(KEY_G)) gameCamera.shakeCamera();
     if(IsKeyPressed(KEY_R)) floor.resetGame(player, gameCamera);
-    if(IsKeyPressed(KEY_M)) {
-        if(player.debugMovement) player.debugMovement = false;
-        else player.debugMovement = true;
-    }
+    if(IsKeyPressed(KEY_M)) player.debugMovement = !player.debugMovement;
 }
 
 void Game::draw(){
@@ -122,7 +110,6 @@ void Game::draw(){
 }
 
 void Game::drawUI(){
-    // UI (temp)
     DrawText(TextFormat("Score: %d", static_cast<int>(floor.score)), 20*scale, 20*scale, 20*scale, YELLOW);
     DrawText(TextFormat("Deaths: %d", static_cast<int>(floor.deaths)), 20*scale, 40*scale, 20*scale, YELLOW);
     DrawText(TextFormat("Player Y: %d", static_cast<int>(player.position.y)), 20*scale, 60*scale, 20*scale, YELLOW);

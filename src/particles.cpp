@@ -1,4 +1,3 @@
-#include <cmath>
 #include "particles.hpp"
 #include "globals.hpp"
 #include "assets.hpp"

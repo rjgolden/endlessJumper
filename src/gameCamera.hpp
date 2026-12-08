@@ -1,5 +1,6 @@
 #pragma once
 #include <raylib.h>
+
 #include "globals.hpp"
 
 class GameCamera {

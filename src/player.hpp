@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
-#include "raylib.h"
+#include <raylib.h>
+
 #include "animationConsts.hpp"
 #include "globals.hpp"
 
@@ -17,7 +18,7 @@ class Player {
 
         void update(Floor& floor, GameCamera& gameCamera, float deltaTime);
         void updateMovement(float deltaTime);
-        void updateMovementDebug();
+        void updateMovementDebug(float deltaTime);
         void checkCollisions(Floor& floor, GameCamera& gameCamera);
         void shootBullets(float deltaTime);
         void checkBulletCollisions(Floor& floor, GameCamera& gameCamera);
