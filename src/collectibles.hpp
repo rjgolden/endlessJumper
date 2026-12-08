@@ -1,6 +1,8 @@
 #pragma once
-#include "raylib.h"
 #include <array>
+#include <raylib.h>
+
+
 #include "globals.hpp"
 
 struct Collectible {

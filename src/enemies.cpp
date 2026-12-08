@@ -1,6 +1,8 @@
+#include <cmath>
+
 #include "enemies.hpp"
 #include "floor.hpp"
-#include <cmath>
+
 
 Enemies::Enemies(){
     resetEnemies();

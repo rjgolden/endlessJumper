@@ -1,9 +1,7 @@
-#include "floor.hpp"
-#include "assets.hpp"
-#include "palette.hpp"
-#include "player.hpp"
-#include "assets.hpp"
 #include <cmath>
+
+#include "floor.hpp"
+#include "palette.hpp"
 
 Floor::Floor(){}
 

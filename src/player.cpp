@@ -1,6 +1,7 @@
-#include "player.hpp"
 #include <algorithm>
 #include <cmath>
+
+#include "player.hpp"
 #include "raymath.h"
 #include "collectibles.hpp"
 #include "platforms.hpp"
@@ -14,7 +15,7 @@ Player::~Player() {}
 void Player::update(Floor& floor,  GameCamera& gameCamera, float deltaTime) {
     
     if(debugMovement) {
-        updateMovementDebug();
+        updateMovementDebug(deltaTime);
     }   
     else{
         updateMovement(deltaTime);
@@ -30,12 +31,12 @@ void Player::update(Floor& floor,  GameCamera& gameCamera, float deltaTime) {
     Assets::playerAnimator.update(deltaTime);
 }
 
-void Player::updateMovementDebug(){
+void Player::updateMovementDebug(float deltaTime){
     getMovementInputKeyboard();
-    if(movingLeft) position.x -= 5.0f;
-    if(movingRight) position.x += 5.0f;
-    if(movingUp) position.y -= 5.0f;
-    if(movingDown) position.y += 5.0f;
+    if(movingLeft) position.x -= 500.0f * deltaTime;
+    if(movingRight) position.x += 500.0 * deltaTime;
+    if(movingUp) position.y -= 500.0f * deltaTime;
+    if(movingDown) position.y += 500.0f * deltaTime;
 }
 
 void Player::updateMovement(float deltaTime){

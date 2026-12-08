@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include <raylib.h>
+
 #include "animationConsts.hpp"
 #include "animator.hpp"
 #include "soundSystem.hpp"

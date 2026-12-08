@@ -1,6 +1,7 @@
 #pragma once
 #include <array>
 #include "raylib.h"
+
 #include "globals.hpp"
 
 struct Platform {

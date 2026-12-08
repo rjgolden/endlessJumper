@@ -1,6 +1,6 @@
 #pragma once 
-#include "raylib.h"
 #include <array>
+#include <raylib.h>
 
 struct Door {
     Rectangle hitbox;

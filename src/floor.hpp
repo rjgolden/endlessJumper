@@ -1,17 +1,14 @@
 #pragma once
 #include "assets.hpp"
+#include "player.hpp"
 #include "platforms.hpp"
 #include "gameCamera.hpp"
 #include "globals.hpp"
 #include "collectibles.hpp"
-#include "functions.hpp"
 #include "enemies.hpp"
 #include "particles.hpp"
 #include "doors.hpp"
 #include "soundSystem.hpp"
-
-class Player;
-class GameCamera;
 
 class Floor {
 

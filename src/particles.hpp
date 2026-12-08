@@ -1,6 +1,7 @@
 #pragma once
-#include "raylib.h"
 #include <array>
+#include "raylib.h"
+
 #include "platforms.hpp"
 
 struct Particle { 
