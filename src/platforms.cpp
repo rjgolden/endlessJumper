@@ -1,26 +1,28 @@
-#include <algorithm> 
+#include <algorithm>
+
 #include "platforms.hpp"
+#include "globals.hpp"
 
-Platforms::Platforms() {
-    resetPlatforms();
-}
+Platforms::Platforms(){}
+Platforms::~Platforms(){}
 
-void Platforms::resetPlatforms() {
+void Platforms::generatePlatforms() {
+    platformArr.clear();
+    platformArr.push_back({
+        static_cast<float>(GetRandomValue(Globals::leftEdge + 32, Globals::rightEdge - 110)),
+        static_cast<float>(GetRandomValue(175, 200)),
+        static_cast<float>(GetRandomValue(90, 100)),
+        platformHeight,
+        false,
+        false
+    });
 
-    platformArr[0].rect = {
-        static_cast<float>(GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 110.0f)),  // x
-        static_cast<float>(GetRandomValue(175, 200)),  // y
-        static_cast<float>(GetRandomValue(90, 100)),  // w
-        platformHeight                                 // h
-    };
-
-    for (size_t i{1}; i < platformArr.size(); i++) {
-        platformArr[i].rect = generatePlatform(platformArr[i-1].rect);
-        platformArr[i].onPlatform = false;
-        platformArr[i].falsePlatform = false;
-        //if(GetRandomValue(1, 10) == 1) platformArr[i].falsePlatform = true; // 10% chances
+    Rectangle previous = platformArr.back().rect;
+    while (previous.y > Globals::ceilingHeight + horizantleSpacing) {
+        Rectangle next = generatePlatform(previous);
+        platformArr.push_back({next,false,false});
+        previous = next;
     }
-
 }
 
 Rectangle Platforms::generatePlatform(const Rectangle& previous) {
@@ -29,10 +31,7 @@ Rectangle Platforms::generatePlatform(const Rectangle& previous) {
     float width = GetRandomValue(90, 100);
     
     // Keep horizontal distance from the previous platform
-    if (std::abs(x - previous.x) < horizantleSpacing) {
-        x = previous.x + (x >= previous.x ? horizantleSpacing : -horizantleSpacing);
-    }
-
+    if (std::abs(x - previous.x) < horizantleSpacing) x = previous.x + (x >= previous.x ? horizantleSpacing : -horizantleSpacing);
     x = std::clamp(x, 170.0f, 740.0f);
 
     return {x, y, width, platformHeight};
@@ -41,8 +40,6 @@ Rectangle Platforms::generatePlatform(const Rectangle& previous) {
 void Platforms::drawPlatforms(){
     for (auto& platform : platformArr) {
         if(platform.falsePlatform) platformColor = WHITE;
-        else if(platform.onPlatform) platformColor = RED;
-        else platformColor = GRAY;
-        DrawRectangleLinesEx(platform.rect, 2.0f, platformColor);
+        DrawRectangleLinesEx(platform.rect, 2.0f, platform.onPlatform ? RED : GRAY);
     }
 }

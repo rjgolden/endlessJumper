@@ -1,10 +1,12 @@
 #pragma once
 #include <array>
+#include <vector>
 #include <raylib.h>
 
 #include "assets.hpp"
 #include "globals.hpp"
 #include "animator.hpp"
+#include "platforms.hpp"
 
 struct Enemy {
     Vector2 position{};
@@ -26,12 +28,11 @@ class Enemies {
         Enemies();
         ~Enemies();
         void update(Vector2 &playerPosition, float deltaTime);
-        void resetEnemies();
+        void generateEnemies(const std::vector<Platform>& platforms);
         void chasePlayer(Vector2 &playerPosition, float deltaTime);
         void drawEnemies();
         void drawHealthBars(Enemy& enemy);
         
-        Rectangle generateEnemies(const Rectangle& previous);
         std::array<Enemy, Globals::enemyCount> enemyArr{};
 
         void updateAnimationState();

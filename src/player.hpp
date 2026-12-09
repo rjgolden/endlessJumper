@@ -4,10 +4,8 @@
 
 #include "animationConsts.hpp"
 #include "globals.hpp"
-
-class Floor;
-class GameCamera;
-class SoundSystem;
+#include "platforms.hpp"
+#include "projectile.hpp"
 
 class Player {
 
@@ -16,44 +14,54 @@ class Player {
         Player();
         ~Player();
 
-        void update(Floor& floor, GameCamera& gameCamera, float deltaTime);
+        // update logic
+        void update(std::vector<Platform>& platforms, float deltaTime); 
         void updateMovement(float deltaTime);
         void updateMovementDebug(float deltaTime);
-        void checkCollisions(Floor& floor, GameCamera& gameCamera);
+        void checkCollisions(std::vector<Platform>& platforms);
         void shootBullets(float deltaTime);
-        void checkBulletCollisions(Floor& floor, GameCamera& gameCamera);
 
+        // draw/animate
         void drawPlayer();
         void drawBullets();
         void updateAnimationState();
         void setAnimationState(playerState newState);
 
+        // input
         void getShootingInputKeyboard();
         void getShootingInputController();
         void getMovementInputKeyboard();
         void getMovementInputController();
 
         const Rectangle getHitbox();
+        std::vector<Projectile>& getBullets();
+
+        // width/height for both collisions and textures (currently)
+        const float width{32.0f}; 
+        const float height{32.0f};
         
+        // public posision/velocity for ease of access
         Vector2 position{Globals::startingPosition}; // center of player (not sprite top-left)
         Vector2 velocity{};
 
-        bool debugMovement{false};
+        // public flags
+        bool firedThisFrame{};
+        bool movingLeft{};
+        bool movingRight{};
+        bool debugMovement{};
+        bool touchingDoor{};
         bool inDoorArea{};
+        bool resetGame{};
 
     private:
 
-        float width{32.0f};
-        float height{32.0f};
-
+        // movement values
         float maxHorizontalVelocity{7.5f};
         float maxDownVelocity{10.0f};
-
         float leftHoldTime{};
         float rightHoldTime{};
         float jumpHoldTime{};
         float previousY{};
-        
         float airFriction{0.85f};
         float airAcceleration{0.6f};
         const float gravity{0.5f};
@@ -61,17 +69,18 @@ class Player {
         const float groundFriction{0.75f};
         const float wallRiseFriction{1.00f};
         const float wallFallFriction{0.70f};
-
         const float movementPressDelay{5.0f / Globals::referenceFPS}; // 5 frames/sec
-        const float maxJumpHoldTime{14.0f / Globals::referenceFPS};
+        const float maxJumpHoldTime{14.0f / Globals::referenceFPS}; // 14 frames/sec
         const float jumpHoldForce{0.6f};
-        
+
+        // bullets
         std::vector<Projectile> bullets;
         float bulletRotation{};
         float fireRate{4.0f};
         float shootTimer{};
         float angleStrength{0.5f};
-        
+
+        // shooting flags
         bool shootingLeft{};
         bool shootingRight{};
         bool shootingUp{};
@@ -81,6 +90,7 @@ class Player {
         bool shootingSW{};
         bool shootingNW{};
 
+        // jump flags
         bool jumpRequested{};
         bool canExtendJump{};
         bool isInAir{};
@@ -90,10 +100,8 @@ class Player {
         bool jumpReleased{};
         bool isWallJumping{};
         
+        // direction flags
         bool lastDirection{}; // false = left, true = right
-        bool touchingDoor{};
-        bool movingLeft{};
-        bool movingRight{};
         bool movingDown{};
         bool movingUp{};
         bool isSlidingLeft{};

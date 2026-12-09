@@ -1,9 +1,10 @@
 #pragma once
 #include <array>
+#include <vector>
 #include <raylib.h>
 
-
 #include "globals.hpp"
+#include "platforms.hpp"
 
 struct Collectible {
     Vector2 position{};
@@ -17,9 +18,9 @@ class Collectibles {
     public:
 
         Collectibles();
-        ~Collectibles() = default;
+        ~Collectibles();
         void drawCollectibles();
-        void resetCollectibles();
+        void generateCollectibles(const std::vector<Platform>& platforms);
         std::array<Collectible, Globals::collectibleCount> collectibleArr{};
         std::array<Vector2, Globals::collectibleCount> collectiblePositions{};
 

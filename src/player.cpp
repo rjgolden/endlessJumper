@@ -5,28 +5,26 @@
 #include "raymath.h"
 #include "collectibles.hpp"
 #include "platforms.hpp"
-#include "floor.hpp"
 #include "assets.hpp"
 
-Player::Player() {}
+Player::Player(){}
+Player::~Player(){}
 
-Player::~Player() {}
-
-void Player::update(Floor& floor,  GameCamera& gameCamera, float deltaTime) {
-    
+void Player::update(std::vector<Platform>& platforms, float deltaTime) {
+    firedThisFrame = false;
+    resetGame = false;
     if(debugMovement) {
         updateMovementDebug(deltaTime);
     }   
     else{
         updateMovement(deltaTime);
-        checkCollisions(floor, gameCamera);
+        checkCollisions(platforms);
     }
     
     getShootingInputKeyboard();
     if (IsGamepadAvailable(0)) getShootingInputController();
 
     shootBullets(deltaTime);
-    checkBulletCollisions(floor, gameCamera);
     updateAnimationState(); 
     Assets::playerAnimator.update(deltaTime);
 }
@@ -216,7 +214,7 @@ void Player::updateMovement(float deltaTime){
 
 }
 
-void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
+void Player::checkCollisions(std::vector<Platform>& platforms) {
     // ======================//
     // RESET COLLISION STATE //
     // ======================//
@@ -232,7 +230,7 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
     // PLATFORM COLLISION //
     // ================== //
 
-    for (Platform& platform : floor.platforms.platformArr)
+    for (Platform& platform : platforms)
     {
 
         if(platform.falsePlatform) continue;
@@ -322,91 +320,6 @@ void Player::checkCollisions(Floor& floor,  GameCamera& gameCamera) {
 
         if (velocity.y < 0.0f) velocity.y = 0.0f;
     }
-
-    // ================== //
-    // COLLECTIBLES       //
-    // ================== //
-
-    for(Collectible& collectible : floor.collectibles.collectibleArr){
-        if(collectible.collected) continue;
-        bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, getHitbox()); 
-        if(check){
-            //TraceLog(LOG_INFO, "Collected!");
-            floor.score += 10;
-            collectible.collected = true;
-        }
-    }
-    
-    // ================== //
-    // PARTICLES          //
-    // ================== //
-
-    for (Particle& particle : floor.particles.particlesArr) {
-        if (particle.life <= 0.0f) continue;
-        bool check = CheckCollisionCircleRec(particle.position, particle.radius*particle.scale, getHitbox());
-        if(check) {
-            //TraceLog(LOG_INFO, "Gold Collected!");
-            particle.life = 0.0f;
-            floor.score += 2 * particle.scale;
-        }
-    }
-
-    // ================== //
-    // DOORS              //
-    // ================== //
-    /*
-    for (Door& door : floor.doors.doorArr) {
-        bool check = CheckCollisionRecs({door.hitbox.x, door.hitbox.y, door.hitbox.width, door.hitbox.height}, 
-                                         {position.x-16.0f, position.y-16.0f, width, height});
-        if(check) {
-            TraceLog(LOG_INFO, "Touching Door");
-            position.x -= Globals::screenWidth;
-            gameCamera.camera.target.x -= Globals::screenWidth;
-            door.color = GREEN;
-            touchingDoor = true;
-            inDoorArea = true;
-        }
-        else {
-            door.color = RED;
-            touchingDoor = false;
-        }
-    }
-    */
-
-    // entry door
-    bool enter = CheckCollisionRecs(floor.doors.doorArr[0].hitbox, getHitbox());
-    if(enter) {
-        if(movingLeft) {
-            position.x = floor.doors.doorArr[1].hitbox.x - (width*0.5f);
-            gameCamera.camera.target.x -= Globals::screenWidth;
-            gameCamera.camera.target.y = Globals::startingPosition.y;
-            inDoorArea = true;
-        }
-        floor.doors.doorArr[0].color = GREEN;
-        touchingDoor = true;
-    }
-    else {
-        floor.doors.doorArr[0].color = RED;
-        touchingDoor = false;
-    }
-
-    // exit door
-    bool exit = CheckCollisionRecs(floor.doors.doorArr[1].hitbox, getHitbox());                             
-    if(exit) {
-        if(movingRight) {
-            position.x = floor.doors.doorArr[0].hitbox.x + (width*0.5f);
-            gameCamera.camera.target.x += Globals::screenWidth;
-            gameCamera.camera.target.y = Globals::startingPosition.y;
-            inDoorArea = false;
-        }
-        floor.doors.doorArr[1].color = GREEN;
-        touchingDoor = true;
-    }
-    else {
-        floor.doors.doorArr[1].color = RED;
-        touchingDoor = false;
-    }
-
 }
 
 void Player::shootBullets(float deltaTime){
@@ -447,7 +360,7 @@ void Player::shootBullets(float deltaTime){
             direction = Vector2Normalize(direction);
             bullets.push_back({center, direction, Vector2Scale(direction, 300.0f), bulletRotation});
             shootTimer = 1.0f / fireRate;
-            PlaySound(Assets::sounds[0]);
+            firedThisFrame = true;
         }
     }
 
@@ -457,60 +370,6 @@ void Player::shootBullets(float deltaTime){
         bullet.position.y += bullet.velocity.y * deltaTime;
         bullet.rotation += 720.0f * deltaTime;          
     }
-}
-
-void Player::checkBulletCollisions(Floor& floor, GameCamera& gameCamera){
-
-    // Remove bullets at window boundaries if in main section
-    if(!inDoorArea) {
-        for (Projectile& bullet : bullets) {
-            if (bullet.remove) continue;
-            Vector2 bulletScreenPos = GetWorldToScreen2D(bullet.position, gameCamera.camera);
-            float bulletHeight = Assets::bulletTexture.height/2;
-            if (bullet.position.x - bullet.radius <= Globals::leftEdge ||
-                bullet.position.x - bullet.radius >= Globals::rightEdge ||
-                bullet.position.y - bulletHeight + bullet.radius <= Globals::ceilingHeight ||
-                bullet.position.y - bulletHeight + bullet.radius >= Globals::floorY ||
-                bulletScreenPos.y - bulletHeight + bullet.radius <= 0.0f ||
-                bulletScreenPos.y - bulletHeight + bullet.radius >= Globals::screenHeight){
-                    bullet.remove = true; 
-                    PlaySound(Assets::sounds[1]);
-                }
-        }
-    }
-
-    for(Enemy& enemy : floor.enemies.enemyArr){
-        if(enemy.currentState == enemyState::DEAD) continue;
-        for (Projectile& bullet : bullets) {
-            if (bullet.remove) continue;  
-            if(CheckCollisionCircles(enemy.position, enemy.radius, {bullet.position.x - (Assets::bulletTexture.width/2), bullet.position.y}, bullet.radius)){
-
-                // Direction away from bullet
-                Vector2 direction = {enemy.position.x - bullet.position.x, enemy.position.y - bullet.position.y};
-                
-                // Normalize direction
-                float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
-                
-                if (length > 0.001f) { direction.x /= length; direction.y /= length; } 
-                else direction = {enemy.position.x - bullet.position.x, enemy.position.y - bullet.position.y}; 
-        
-                enemy.knockbackVelocity.x = direction.x * bullet.knockbackStrength;
-                enemy.knockbackVelocity.y = direction.y * bullet.knockbackStrength;
-                
-                // Remove bullet 
-                enemy.currentHealth -= bullet.damage;
-                bullet.remove = true; 
-                PlaySound(Assets::sounds[1]);
-            
-                if(enemy.currentHealth <= 0.0f) {
-                    floor.particles.explodeNuggets(enemy.position, WHITE, 0);
-                    enemy.currentState = enemyState::DEAD;
-                    break;
-                }
-            }
-        }
-    }
-    std::erase_if(bullets, [](const Projectile& b) { return b.remove; });
 }
 
 void Player::getMovementInputKeyboard(){
@@ -622,7 +481,10 @@ void Player::drawBullets() {
     }
 }
 
-
 const Rectangle Player::getHitbox(){
     return Rectangle{position.x-(width*0.5f), position.y-(height*0.5f), width, height};
+}
+
+std::vector<Projectile>& Player::getBullets(){
+    return bullets;
 }

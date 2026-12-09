@@ -3,44 +3,20 @@
 #include "player.hpp"
 #include "platforms.hpp"
 #include "gameCamera.hpp"
-#include "globals.hpp"
 #include "collectibles.hpp"
 #include "enemies.hpp"
 #include "particles.hpp"
 #include "doors.hpp"
 #include "soundSystem.hpp"
 
-class Floor {
-
-    public:
-
-        Floor();
-        ~Floor();
-
-        void drawBackground();
-        void resetGame(Player &player, GameCamera &gameCamera);
-        void update(Player& player, GameCamera& gameCamera, float deltaTime);
-        void drawCompleteZone();
-        float getEndHeight();
-
-        float score{0};
-        float biggestY{Globals::startingPosition.y};
-        int deaths{0};
-        bool ascending{true};
-
-        Platforms platforms;
-        Collectibles collectibles;
-        Enemies enemies;
-        Particles particles;
-        Doors doors;
-        //hazards hazards;
-
-    private:
-
-        int currentFloor{0};
-        float endHeight{-640.0f};
-        float startingY{Globals::startingPosition.y};
-       
-        Rectangle completeZone{0, endHeight, Globals::screenWidth, 64.0f};
-
+struct Floor {
+    int seed{};
+    Platforms platforms;
+    Enemies enemies;
+    Collectibles collectibles;
+    Doors doors;
+    Particles particles;
+    Rectangle exitZone{};
 };
+
+Floor generateFloor(int seed);

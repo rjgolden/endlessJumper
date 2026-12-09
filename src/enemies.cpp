@@ -3,14 +3,10 @@
 #include "enemies.hpp"
 #include "floor.hpp"
 
-
-Enemies::Enemies(){
-    resetEnemies();
-}
-
+Enemies::Enemies(){}
 Enemies::~Enemies(){}
 
-void Enemies::resetEnemies() {
+void Enemies::generateEnemies(const std::vector<Platform>& platforms) {
     for(int i{}; i<Globals::enemyCount; i++){
         //float x = (GetRandomValue(170, 600));
         //float y = (GetRandomValue(0, 540));

@@ -3,7 +3,6 @@
 #include "assets.hpp"
 
 Particles::Particles(){}
-
 Particles::~Particles(){}
 
 void Particles::explodeNuggets(Vector2 position, Color tint, int textureIndex) {
@@ -27,7 +26,7 @@ void Particles::explodeNuggets(Vector2 position, Color tint, int textureIndex) {
     }
 }
 
-void Particles::resetParticles(){
+void Particles::clearParticles(){
     for(Particle& particle : particlesArr) {
         particle.life = 0.0f;
     }

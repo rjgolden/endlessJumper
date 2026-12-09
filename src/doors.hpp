@@ -12,7 +12,8 @@ class Doors {
     public: 
     
         Doors();
-        void resetDoors();
+        ~Doors();
+        void generateDoors();
         void drawDoors();
     
         std::array<Door, 2> doorArr;

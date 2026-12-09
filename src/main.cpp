@@ -3,7 +3,7 @@
 int main() {
     InitWindow(Globals::screenWidth, Globals::screenHeight, "meatJumpShooter");
     ChangeDirectory(GetApplicationDirectory());
-    SetTargetFPS(144);
+    SetTargetFPS(60);
     InitAudioDevice();
     Assets::LoadAssets();
     Assets::LoadSounds();

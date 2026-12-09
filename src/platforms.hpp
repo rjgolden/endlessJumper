@@ -1,8 +1,6 @@
 #pragma once
-#include <array>
+#include <vector>
 #include "raylib.h"
-
-#include "globals.hpp"
 
 struct Platform {
     Rectangle rect{};
@@ -15,11 +13,12 @@ class Platforms {
     public: 
     
         Platforms();
-        void resetPlatforms();
+        ~Platforms();
+        void generatePlatforms();
         void drawPlatforms();
         
         Rectangle generatePlatform(const Rectangle& previous);
-        std::array<Platform, Globals::platformCount> platformArr;
+        std::vector<Platform> platformArr;
 
     private:
 

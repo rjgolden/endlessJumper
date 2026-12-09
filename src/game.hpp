@@ -4,18 +4,37 @@
 #include "gameCamera.hpp"
 
 class Game {
-public:
-    void run();
-private:
-    void update(float deltaTime);
-    void draw();
-    void drawUI(); 
+    public:
+        Game();
+        void run();
+        
+    private:
+        void update(float deltaTime);
 
-    Player player;
-    Floor floor;
-    GameCamera gameCamera;
-    float scale{1.0f};
-    float offsetX{};
-    float offsetY{};
-    
+        void handlePickups();
+        void handleDoors();
+
+        void cullPlayerBullets();
+        void handleBulletHits();
+
+        void handleExtraControls();
+
+        void handleAudio();
+
+        void resetGame();
+
+        void drawBackground();
+        void draw();
+        void drawUI(); 
+
+        Player player;
+        Floor floor;
+        GameCamera gameCamera;
+
+        Rectangle endZone{};
+        float scale{1.0f};
+        float offsetX{};
+        float offsetY{};
+        float score{0};
+        int deaths{0};
 };

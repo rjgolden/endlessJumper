@@ -1,11 +1,10 @@
 #include "doors.hpp"
 #include "globals.hpp"
 
-Doors::Doors() {
-    resetDoors();
-}
+Doors::Doors(){}
+Doors::~Doors(){}
 
-void Doors::resetDoors() {
+void Doors::generateDoors() {
 
     doorArr[0].hitbox = {
         Globals::leftEdge - 16.0f,  // x

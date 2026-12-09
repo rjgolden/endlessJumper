@@ -3,6 +3,7 @@
 
 // taken from raylib - written in C style
 SoundSystem::SoundSystem(){}
+SoundSystem::~SoundSystem(){}
 
 // Define static member variables
 float SoundSystem::m_exponent = 1.0f;

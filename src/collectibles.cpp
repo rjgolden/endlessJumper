@@ -1,10 +1,9 @@
 #include "collectibles.hpp"
 
-Collectibles::Collectibles(){
-    resetCollectibles();
-}
+Collectibles::Collectibles(){}
+Collectibles::~Collectibles(){}
 
-void Collectibles::resetCollectibles(){
+void Collectibles::generateCollectibles(const std::vector<Platform>& platforms){
     float currentY = Globals::ceilingHeight + 1080.0f;
     for(int i{}; i<Globals::collectibleCount; i++){
         float x = GetRandomValue(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);

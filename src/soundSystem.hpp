@@ -6,7 +6,7 @@ class SoundSystem {
 
     public:
         SoundSystem();
-        ~SoundSystem() = default;
+        ~SoundSystem();
 
         static void ProcessAudio(void *buffer, unsigned int frames);
 
