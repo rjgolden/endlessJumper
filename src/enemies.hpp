@@ -7,6 +7,7 @@
 #include "globals.hpp"
 #include "animator.hpp"
 #include "platforms.hpp"
+#include "rng.hpp"
 
 struct Enemy {
     Vector2 position{};
@@ -28,7 +29,7 @@ class Enemies {
         Enemies();
         ~Enemies();
         void update(Vector2 &playerPosition, float deltaTime);
-        void generateEnemies(const std::vector<Platform>& platforms);
+        void generateEnemies(const std::vector<Platform>& platforms, Rng& rng);
         void chasePlayer(Vector2 &playerPosition, float deltaTime);
         void drawEnemies();
         void drawHealthBars(Enemy& enemy);

@@ -20,6 +20,7 @@ class Player {
         void updateMovementDebug(float deltaTime);
         void checkCollisions(std::vector<Platform>& platforms);
         void shootBullets(float deltaTime);
+        void reset();
 
         // draw/animate
         void drawPlayer();

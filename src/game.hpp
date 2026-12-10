@@ -3,6 +3,21 @@
 #include "floor.hpp"
 #include "gameCamera.hpp"
 
+struct RunStats {
+    int gold{};
+    float time{};
+    int deaths{};
+};
+
+struct Run {
+    Player player;
+    Floor floor;
+    GameCamera gameCamera;
+    RunStats stats;
+};
+
+enum class GameState { TITLE, PLAYING, PAUSED, DEAD, WIN };
+
 class Game {
     public:
         Game();
@@ -27,14 +42,15 @@ class Game {
         void draw();
         void drawUI(); 
 
-        Player player;
-        Floor floor;
-        GameCamera gameCamera;
+        Rng rng{};
+        Run currentRun{};
+        unsigned seed{1234u};
 
-        Rectangle endZone{};
+        Rectangle endZone{0, -640.0f, Globals::screenWidth, 64.0f};
         float scale{1.0f};
         float offsetX{};
         float offsetY{};
-        float score{0};
-        int deaths{0};
+
+        GameState state{GameState::TITLE};
+ 
 };

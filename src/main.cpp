@@ -6,10 +6,10 @@ int main() {
     SetTargetFPS(60);
     InitAudioDevice();
     Assets::LoadAssets();
-    Assets::LoadSounds();
+    Assets::LoadAudio();
         Game game;
         game.run();
-    Assets::UnloadSounds();
+    Assets::UnloadAudio();
     Assets::UnloadAssets();
     CloseAudioDevice(); 
     CloseWindow();

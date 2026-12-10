@@ -7,10 +7,8 @@
 #include "enemies.hpp"
 #include "particles.hpp"
 #include "doors.hpp"
-#include "soundSystem.hpp"
 
 struct Floor {
-    int seed{};
     Platforms platforms;
     Enemies enemies;
     Collectibles collectibles;
@@ -19,4 +17,4 @@ struct Floor {
     Rectangle exitZone{};
 };
 
-Floor generateFloor(int seed);
+Floor generateFloor(Rng& rng);

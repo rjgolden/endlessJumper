@@ -6,12 +6,10 @@
 Enemies::Enemies(){}
 Enemies::~Enemies(){}
 
-void Enemies::generateEnemies(const std::vector<Platform>& platforms) {
+void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) {
     for(int i{}; i<Globals::enemyCount; i++){
-        //float x = (GetRandomValue(170, 600));
-        //float y = (GetRandomValue(0, 540));
-        float x = Globals::screenWidth/2.0f;
-        float y = 100.0f;
+        float x = (rng.range(170.0f, 600.0f));
+        float y = (rng.range(0.0f, 540.0f));
         enemyArr[i].position.x = x;
         enemyArr[i].position.y = y;
         enemyArr[i].currentState = enemyState::IDLE;

@@ -9,9 +9,9 @@
 namespace Assets {
 
     void LoadAssets();
-    void LoadSounds();
+    void LoadAudio();
     void UnloadAssets();
-    void UnloadSounds();
+    void UnloadAudio();
 
     extern SoundSystem soundSystem;
     extern std::array<Sound, 2> sounds;

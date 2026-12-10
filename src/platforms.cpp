@@ -6,12 +6,12 @@
 Platforms::Platforms(){}
 Platforms::~Platforms(){}
 
-void Platforms::generatePlatforms() {
+void Platforms::generatePlatforms(Rng &rng) {
     platformArr.clear();
     platformArr.push_back({
-        static_cast<float>(GetRandomValue(Globals::leftEdge + 32, Globals::rightEdge - 110)),
-        static_cast<float>(GetRandomValue(175, 200)),
-        static_cast<float>(GetRandomValue(90, 100)),
+        static_cast<float>(rng.range(Globals::leftEdge + 32, Globals::rightEdge - 110)),
+        rng.range(175.0f, 200.0f),
+        rng.range(90.0f, 100.0f),
         platformHeight,
         false,
         false
@@ -19,16 +19,16 @@ void Platforms::generatePlatforms() {
 
     Rectangle previous = platformArr.back().rect;
     while (previous.y > Globals::ceilingHeight + horizantleSpacing) {
-        Rectangle next = generatePlatform(previous);
+        Rectangle next = generatePlatform(previous, rng);
         platformArr.push_back({next,false,false});
         previous = next;
     }
 }
 
-Rectangle Platforms::generatePlatform(const Rectangle& previous) {
-    float x = GetRandomValue(Globals::leftEdge + 16, Globals::rightEdge - 132);
-    float y = previous.y - GetRandomValue(90, 100);
-    float width = GetRandomValue(90, 100);
+Rectangle Platforms::generatePlatform(const Rectangle& previous, Rng& rng) {
+    float x = rng.range(Globals::leftEdge + 16, Globals::rightEdge - 132);
+    float y = previous.y - (rng.range(90, 100));
+    float width = rng.range(90, 100);
     
     // Keep horizontal distance from the previous platform
     if (std::abs(x - previous.x) < horizantleSpacing) x = previous.x + (x >= previous.x ? horizantleSpacing : -horizantleSpacing);

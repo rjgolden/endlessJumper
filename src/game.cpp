@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include "raylib.h"
 
 #include "game.hpp"
@@ -10,12 +11,9 @@
 #include "projectile.hpp"
 
 Game::Game(){
-    floor.platforms.generatePlatforms();
-    floor.collectibles.generateCollectibles(floor.platforms.platformArr);
-    floor.enemies.generateEnemies(floor.platforms.platformArr);
-    floor.particles.clearParticles();
-    floor.doors.generateDoors();
-    floor = generateFloor(0);
+    //rng.gen.seed(rng.rd()); // random seed
+    rng.gen.seed(seed); // set seed
+    currentRun.floor = generateFloor(rng);
 }
 
 void Game::run(){ // main loop that runs every frame
@@ -27,112 +25,154 @@ void Game::run(){ // main loop that runs every frame
     }
 }
 void Game::resetGame(){
-    if(player.resetGame){
-        floor.platforms.generatePlatforms();
-        floor.collectibles.generateCollectibles(floor.platforms.platformArr);
-        floor.enemies.generateEnemies(floor.platforms.platformArr);
-        floor.particles.clearParticles();
-        score = 0.0f;
-        deaths += 1;
-        player.position = Globals::startingPosition;
-        gameCamera.camera.target = Globals::startingPosition; 
-        gameCamera.biggestY = Globals::startingPosition.y;   
-        gameCamera.ascending = true;
+    if(currentRun.player.resetGame){
+        //rng.gen.seed(rng.rd()); // random seed
+        rng.gen.seed(seed); // set seed
+        currentRun.floor = generateFloor(rng);
+        currentRun.stats.gold = 0.0f;
+        currentRun.stats.time = 0.0f;
+        currentRun.player.reset();
+        currentRun.gameCamera.camera.target = Globals::startingPosition; 
+        currentRun.gameCamera.biggestY = Globals::startingPosition.y;   
+        currentRun.gameCamera.ascending = true;
     }
 }
 
 void Game::update(float deltaTime){
-
     // ======================================================= //
     // FIRST PASS - GAME LOGIC + EXTRA CONTROLS                //
     // ======================================================= //
-    floor.enemies.update(player.position, deltaTime);
-    floor.particles.updateParticles(floor.platforms, deltaTime);  
-    player.update(floor.platforms.platformArr, deltaTime);
+    switch(state){
+        case(GameState::TITLE): {
+            if(IsKeyPressed(KEY_ENTER)) state = GameState::PLAYING;
+            break;
+        }
+        case(GameState::PLAYING): {
+            currentRun.stats.time += 1.0/60.0f;
+            currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
+            currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
+            currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
 
-    Vector2 playerScreenPos = GetWorldToScreen2D(player.position, gameCamera.camera);
-    if(playerScreenPos.y > Globals::screenHeight && gameCamera.ascending && !player.debugMovement) {
-            player.resetGame = true;
-            resetGame();
+            Vector2 playerScreenPos = GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera);
+            if(playerScreenPos.y > Globals::screenHeight && currentRun.gameCamera.ascending && !currentRun.player.debugMovement) {
+                    currentRun.player.resetGame = true;
+                    state = GameState::DEAD;
+            }
+            if(currentRun.player.position.y < (endZone.y + endZone.height)) state = GameState::WIN;
+            
+            handlePickups();
+            handleDoors();
+
+            cullPlayerBullets();
+            handleBulletHits();
+            handleAudio();
+            std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
+
+            handleExtraControls();
+            currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, -640.0f, deltaTime);
+            break;
+        }
+        case(GameState::PAUSED): {
+            // for pause
+            handleAudio();
+            for(auto& sound : Assets::sounds){
+                PauseSound(sound);
+            }
+            if(IsKeyPressed(KEY_P)){
+                for(auto& sound : Assets::sounds){
+                        ResumeSound(sound);
+                }
+                state = GameState::PLAYING;
+            }
+            break;
+        }
+        case(GameState::DEAD): {
+            handleAudio();
+            currentRun.stats.deaths += 1;
+            if(IsKeyPressed(KEY_ENTER)) {
+                currentRun.player.resetGame = true;
+                resetGame();
+                state = GameState::TITLE;
+            }
+            break;
+        }
+        case(GameState::WIN) : {
+            handleAudio();
+            if(IsKeyPressed(KEY_ENTER)) {
+                currentRun.player.resetGame = true;
+                resetGame();
+                state = GameState::TITLE;
+            }
+            break;
+        }
     }
-
-    handlePickups();
-    handleDoors();
-
-    cullPlayerBullets();
-    handleBulletHits();
-    handleAudio();
-    std::erase_if(player.getBullets(), [](const Projectile& b) { return b.remove; });
-
-    handleExtraControls();
-    gameCamera.follow(player.position, player.velocity.y, player.debugMovement, player.inDoorArea, -640.0f, deltaTime);
 }
 
 void Game::handlePickups(){
-    for(Collectible& collectible : floor.collectibles.collectibleArr){
+    for(Collectible& collectible : currentRun.floor.collectibles.collectibleArr){
         if(collectible.collected) continue;
-        bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, player.getHitbox()); 
+        bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, currentRun.player.getHitbox()); 
         if(check){
             //TraceLog(LOG_INFO, "Collected!");
-            score += 10;
+            currentRun.stats.gold += 10;
             collectible.collected = true;
         }
     }
 
-    for (Particle& particle : floor.particles.particlesArr) {
+    for (Particle& particle : currentRun.floor.particles.particlesArr) {
         if (particle.life <= 0.0f) continue;
-        bool check = CheckCollisionCircleRec(particle.position, particle.radius*particle.scale, player.getHitbox());
+        bool check = CheckCollisionCircleRec(particle.position, particle.radius*particle.scale, currentRun.player.getHitbox());
         if(check) {
             //TraceLog(LOG_INFO, "Gold Collected!");
             particle.life = 0.0f;
-            score += 2 * particle.scale;
+            currentRun.stats.gold += 2 * particle.scale;
         }
     }
 }
 
 void Game::handleDoors(){
     // entry door
-    bool enter = CheckCollisionRecs(floor.doors.doorArr[0].hitbox, player.getHitbox());
+    bool enter = CheckCollisionRecs(currentRun.floor.doors.doorArr[0].hitbox, currentRun.player.getHitbox());
     if(enter) {
-        if(player.movingLeft) {
-            player.position.x = floor.doors.doorArr[1].hitbox.x - (player.width*0.5f);
-            gameCamera.camera.target.x -= Globals::screenWidth;
-            gameCamera.camera.target.y = Globals::startingPosition.y;
-            player.inDoorArea = true;
+        if(currentRun.player.movingLeft) {
+            currentRun.player.position.x = currentRun.floor.doors.doorArr[1].hitbox.x - (currentRun.player.width*0.5f);
+            currentRun.gameCamera.camera.target.x -= Globals::screenWidth;
+            currentRun.gameCamera.camera.target.y = Globals::startingPosition.y;
+            currentRun.player.inDoorArea = true;
         }
-        floor.doors.doorArr[0].color = GREEN;
-        player.touchingDoor = true;
+        currentRun.floor.doors.doorArr[0].color = GREEN;
+        currentRun.player.touchingDoor = true;
     }
     else {
-        floor.doors.doorArr[0].color = RED;
-        player.touchingDoor = false;
+        currentRun.floor.doors.doorArr[0].color = RED;
+        currentRun.player.touchingDoor = false;
     }
 
     // exit door
-    bool exit = CheckCollisionRecs(floor.doors.doorArr[1].hitbox, player.getHitbox());                             
+    bool exit = CheckCollisionRecs(currentRun.floor.doors.doorArr[1].hitbox, currentRun.player.getHitbox());                             
     if(exit) {
-        if(player.movingRight) {
-            player.position.x = floor.doors.doorArr[0].hitbox.x + (player.width*0.5f);
-            gameCamera.camera.target.x += Globals::screenWidth;
-            gameCamera.camera.target.y = Globals::startingPosition.y;
-            player.inDoorArea = false;
+        if(currentRun.player.movingRight) {
+            currentRun.player.position.x = currentRun.floor.doors.doorArr[0].hitbox.x + (currentRun.player.width*0.5f);
+            currentRun.gameCamera.camera.target.x += Globals::screenWidth;
+            currentRun.gameCamera.camera.target.y = Globals::startingPosition.y;
+            currentRun.player.inDoorArea = false;
         }
-        floor.doors.doorArr[1].color = GREEN;
-        player.touchingDoor = true;
+        currentRun.floor.doors.doorArr[1].color = GREEN;
+        currentRun.player.touchingDoor = true;
     }
     else {
-        floor.doors.doorArr[1].color = RED;
-        player.touchingDoor = false;
+        currentRun.floor.doors.doorArr[1].color = RED;
+        currentRun.player.touchingDoor = false;
     }
 }
 
 
 void Game::cullPlayerBullets(){
      // Remove bullets at window boundaries if in main section
-    if(!player.inDoorArea) {
-        for (Projectile& bullet : player.getBullets()) {
+    if(!currentRun.player.inDoorArea) {
+        for (Projectile& bullet : currentRun.player.getBullets()) {
             if (bullet.remove) continue;
-            Vector2 bulletScreenPos = GetWorldToScreen2D(bullet.position, gameCamera.camera);
+            Vector2 bulletScreenPos = GetWorldToScreen2D(bullet.position, currentRun.gameCamera.camera);
             float bulletHeight = Assets::bulletTexture.height/2;
             if (bullet.position.x - bullet.radius <= Globals::leftEdge ||
                 bullet.position.x - bullet.radius >= Globals::rightEdge ||
@@ -148,9 +188,9 @@ void Game::cullPlayerBullets(){
 }
 
 void Game::handleBulletHits(){
-    for(Enemy& enemy : floor.enemies.enemyArr){
+    for(Enemy& enemy : currentRun.floor.enemies.enemyArr){
         if(enemy.currentState == enemyState::DEAD) continue;
-        for (Projectile& bullet : player.getBullets()) {
+        for (Projectile& bullet : currentRun.player.getBullets()) {
             if (bullet.remove) continue;  
             if(CheckCollisionCircles(enemy.position, enemy.radius, {bullet.position.x - (Assets::bulletTexture.width/2), bullet.position.y}, bullet.radius)){
 
@@ -172,7 +212,7 @@ void Game::handleBulletHits(){
                 PlaySound(Assets::sounds[1]);
             
                 if(enemy.currentHealth <= 0.0f) {
-                    floor.particles.explodeNuggets(enemy.position, WHITE, 0);
+                    currentRun.floor.particles.explodeNuggets(enemy.position, WHITE, 0);
                     enemy.currentState = enemyState::DEAD;
                     break;
                 }
@@ -183,14 +223,16 @@ void Game::handleBulletHits(){
 
 void Game::handleExtraControls(){
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
-    if(IsKeyPressed(KEY_G)) gameCamera.shakeCamera();
-    if(IsKeyPressed(KEY_R)) {player.resetGame = true; resetGame();}
-    if(IsKeyPressed(KEY_M)) player.debugMovement = !player.debugMovement;
+    if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera();
+    if(IsKeyPressed(KEY_M)) currentRun.player.debugMovement = !currentRun.player.debugMovement;
+    if(IsKeyPressed(KEY_R)) {currentRun.player.resetGame = true; resetGame();} // Will reset seed (temp)
+    if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng); // Will continue from seed (random)
+    if(IsKeyPressed(KEY_P)) state = GameState::PAUSED;
 }
 
 void Game::handleAudio(){
     UpdateMusicStream(Assets::musicTracks[0]);
-    if(player.firedThisFrame) PlaySound(Assets::sounds[0]);
+    if(currentRun.player.firedThisFrame) PlaySound(Assets::sounds[0]);
 }
 
 void Game::drawBackground(){
@@ -216,7 +258,7 @@ void Game::draw(){
         ClearBackground(LIGHTGRAY); // screen tint (black for complete dark, etc.)
         BeginBlendMode(BLEND_ADDITIVE); 
         // {
-            Functions::drawLightCircle({GetWorldToScreen2D(player.position, gameCamera.camera)}, 115.0f, Fade(YELLOW, 0.60f), BLANK);
+            if(state == GameState::PLAYING || state == GameState::PAUSED) Functions::drawLightCircle({GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera)}, 115.0f, Fade(YELLOW, 0.60f), BLANK);
         // }
         EndBlendMode();
     // }
@@ -229,18 +271,40 @@ void Game::draw(){
     BeginTextureMode(Assets::target);
     // {
         // 2D mode - where game is drawn to virtual screen
-        BeginMode2D(gameCamera.camera);
+        BeginMode2D(currentRun.gameCamera.camera);
 
-            ClearBackground(BLACK);
-            drawBackground();
-            floor.platforms.drawPlatforms();
-            floor.doors.drawDoors();
-            floor.collectibles.drawCollectibles();
-            floor.enemies.drawEnemies();
-            floor.particles.drawParticles();
-            player.drawPlayer();
-            player.drawBullets();
+        switch(state){
+            case(GameState::TITLE): {
+                ClearBackground(GRAY);
+                DrawText("PRESS ENTER TO PLAY", Globals::halfScreenWidth - 200, Globals::halfScreenHeight, 40, GREEN);
+                break;
+            }
+            case GameState::PAUSED:
+            case(GameState::PLAYING): {
+                ClearBackground(BLACK);
+                drawBackground();
+                currentRun.floor.platforms.drawPlatforms();
+                currentRun.floor.doors.drawDoors();
+                currentRun.floor.collectibles.drawCollectibles();
+                currentRun.floor.enemies.drawEnemies();
+                currentRun.floor.particles.drawParticles();
+                currentRun.player.drawPlayer();
+                currentRun.player.drawBullets();
+                break;
+            }
+            case(GameState::DEAD): {
+                ClearBackground(RED);
+                DrawText("DEAD. ENTER TO RESTART", Globals::halfScreenWidth, Globals::halfScreenHeight, 40, GREEN);
+                break;
+            }
+            case(GameState::WIN): {
+                ClearBackground(GREEN);
+                DrawText("YOU WIN! ENTER TO RESTART", Globals::halfScreenWidth, Globals::halfScreenHeight, 40, BLACK);
+                break;
+            }
+        }
         
+
         EndMode2D();
     
         // Draw light map
@@ -284,11 +348,18 @@ void Game::draw(){
 }
 
 void Game::drawUI(){
-    DrawText(TextFormat("Score: %d", static_cast<int>(score)), 20*scale, 20*scale, 20*scale, YELLOW);
-    DrawText(TextFormat("Deaths: %d", static_cast<int>(deaths)), 20*scale, 40*scale, 20*scale, YELLOW);
-    DrawText(TextFormat("Player Y: %d", static_cast<int>(player.position.y)), 20*scale, 60*scale, 20*scale, YELLOW);
-    DrawText("Ascending", 20*scale, 80*scale, 20*scale, gameCamera.ascending ? GREEN : RED);
-    DrawText("F11: Fullscreen", 10*scale, 100*scale, 20*scale, YELLOW);
-    DrawText("Debug Mode", 20*scale, 120*scale, 20*scale, player.debugMovement ? GREEN : RED);
-    DrawText(TextFormat("FPS: %.2f", GetFPS()), 20*scale, 140*scale, 20*scale, YELLOW);
+    switch(state){
+        case GameState::PAUSED:
+        case(GameState::PLAYING): {
+            DrawText(TextFormat("Gold: %d", static_cast<int>(currentRun.stats.gold)), 20*scale, 20*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Deaths: %d", static_cast<int>(currentRun.stats.deaths)), 20*scale, 40*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Player Y: %d", static_cast<int>(currentRun.player.position.y)), 20*scale, 60*scale, 20*scale, YELLOW);
+            DrawText("Ascending", 20*scale, 80*scale, 20*scale, currentRun.gameCamera.ascending ? GREEN : RED);
+            DrawText("F11: Fullscreen", 10*scale, 100*scale, 20*scale, YELLOW);
+            DrawText("Debug Mode", 20*scale, 120*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
+            DrawText(TextFormat("FPS: %d", GetFPS()), 20*scale, 140*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Time Elapsed: %.2f", currentRun.stats.time), 20*scale, 160*scale, 20*scale, YELLOW);
+            break;
+        }
+    }
 }

@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "raylib.h"
+#include "rng.hpp"
 
 struct Platform {
     Rectangle rect{};
@@ -14,10 +15,10 @@ class Platforms {
     
         Platforms();
         ~Platforms();
-        void generatePlatforms();
+        void generatePlatforms(Rng& rng);
         void drawPlatforms();
         
-        Rectangle generatePlatform(const Rectangle& previous);
+        Rectangle generatePlatform(const Rectangle& previous, Rng& rng);
         std::vector<Platform> platformArr;
 
     private:

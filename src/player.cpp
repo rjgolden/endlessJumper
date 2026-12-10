@@ -37,6 +37,12 @@ void Player::updateMovementDebug(float deltaTime){
     if(movingDown) position.y += 500.0f * deltaTime;
 }
 
+void Player::reset(){
+    position = Globals::startingPosition;
+    velocity = {0.0f, 0.0f};
+    isInAir = false;
+}
+
 void Player::updateMovement(float deltaTime){
 
     const float frameScale = deltaTime * Globals::referenceFPS;

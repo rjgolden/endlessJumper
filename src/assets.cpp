@@ -85,7 +85,7 @@ void Assets::LoadAssets() {
 
 }
 
-void Assets::LoadSounds(){
+void Assets::LoadAudio(){
     AttachAudioMixedProcessor(soundSystem.ProcessAudio);
     constexpr std::array<const char*, 2> soundPaths = {{
         "src/resources/sounds/bulletThrow.wav",
@@ -129,7 +129,7 @@ void Assets::UnloadAssets(){
 
 }
 
-void Assets::UnloadSounds() {
+void Assets::UnloadAudio() {
     for (Sound& sound : sounds) {
         UnloadSound(sound);
     }
