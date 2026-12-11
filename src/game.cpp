@@ -29,8 +29,7 @@ void Game::resetGame(){
         //rng.gen.seed(rng.rd()); // random seed
         rng.gen.seed(seed); // set seed
         currentRun.floor = generateFloor(rng);
-        currentRun.stats.gold = 0.0f;
-        currentRun.stats.time = 0.0f;
+        currentRun.stats = RunStats{};
         currentRun.player.reset();
         currentRun.gameCamera.camera.target = Globals::startingPosition; 
         currentRun.gameCamera.biggestY = Globals::startingPosition.y;   
@@ -48,7 +47,7 @@ void Game::update(float deltaTime){
             break;
         }
         case(GameState::PLAYING): {
-            currentRun.stats.time += 1.0/60.0f;
+            currentRun.stats.time += deltaTime;
             currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
             currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
             currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
@@ -56,9 +55,10 @@ void Game::update(float deltaTime){
             Vector2 playerScreenPos = GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera);
             if(playerScreenPos.y > Globals::screenHeight && currentRun.gameCamera.ascending && !currentRun.player.debugMovement) {
                     currentRun.player.resetGame = true;
+                    currentRun.stats.deaths += 1;
                     state = GameState::DEAD;
             }
-            if(currentRun.player.position.y < (endZone.y + endZone.height)) state = GameState::WIN;
+            if(!currentRun.player.debugMovement && (currentRun.player.position.y < (endZone.y + endZone.height))) state = GameState::WIN;
             
             handlePickups();
             handleDoors();
@@ -68,8 +68,8 @@ void Game::update(float deltaTime){
             handleAudio();
             std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
 
-            handleExtraControls();
-            currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, -640.0f, deltaTime);
+            handleExtraControls(deltaTime);
+            currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, endZone.y, deltaTime);
             break;
         }
         case(GameState::PAUSED): {
@@ -88,7 +88,6 @@ void Game::update(float deltaTime){
         }
         case(GameState::DEAD): {
             handleAudio();
-            currentRun.stats.deaths += 1;
             if(IsKeyPressed(KEY_ENTER)) {
                 currentRun.player.resetGame = true;
                 resetGame();
@@ -221,9 +220,9 @@ void Game::handleBulletHits(){
     }
 }
 
-void Game::handleExtraControls(){
+void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
-    if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera();
+    if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera(deltaTime);
     if(IsKeyPressed(KEY_M)) currentRun.player.debugMovement = !currentRun.player.debugMovement;
     if(IsKeyPressed(KEY_R)) {currentRun.player.resetGame = true; resetGame();} // Will reset seed (temp)
     if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng); // Will continue from seed (random)

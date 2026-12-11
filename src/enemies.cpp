@@ -8,8 +8,8 @@ Enemies::~Enemies(){}
 
 void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) {
     for(int i{}; i<Globals::enemyCount; i++){
-        float x = (rng.range(170.0f, 600.0f));
-        float y = (rng.range(0.0f, 540.0f));
+        float x = (rng.range(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f));
+        float y = (rng.range(0, Globals::halfScreenHeight));
         enemyArr[i].position.x = x;
         enemyArr[i].position.y = y;
         enemyArr[i].currentState = enemyState::IDLE;
@@ -32,7 +32,7 @@ void Enemies::chasePlayer(Vector2 &playerPosition, float deltaTime){
             dy /= length;
         } 
 
-        bool check = CheckCollisionCircleRec(enemy.position, enemy.attackRadius, {playerPosition.x, playerPosition.y, 32.0f, 32.0f}); 
+        bool check = CheckCollisionCircleRec(enemy.position, enemy.attackRadius, {playerPosition.x-16.0f, playerPosition.y-16.0f, 32.0f, 32.0f}); 
         if(check) enemy.currentState = enemyState::CHASE;
         else enemy.currentState = enemyState::IDLE;
 
@@ -67,7 +67,7 @@ void Enemies::drawEnemies(){
 
          drawHealthBars(enemy);
          //DrawCircleLines(enemy.position.x, enemy.position.y, enemy.radius, RED); // hitbox
-         //DrawCircleLines(enemy.position.x, enemy.position.y, enemy.attackRadius, BLUE); // attack radius
+         DrawCircleLines(enemy.position.x, enemy.position.y, enemy.attackRadius, BLUE); // attack radius
     }
 }
 

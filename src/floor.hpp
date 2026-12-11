@@ -14,7 +14,6 @@ struct Floor {
     Collectibles collectibles;
     Doors doors;
     Particles particles;
-    Rectangle exitZone{};
 };
 
 Floor generateFloor(Rng& rng);

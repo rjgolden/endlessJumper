@@ -11,6 +11,5 @@ Floor generateFloor(Rng& rng) {
     floor.enemies.generateEnemies(floor.platforms.platformArr, rng);
     floor.collectibles.generateCollectibles(floor.platforms.platformArr, rng);
     floor.particles.clearParticles();
-    floor.exitZone = {0, -640.0f, Globals::screenWidth, 64.0f};
     return floor;
 }

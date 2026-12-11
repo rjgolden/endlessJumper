@@ -32,7 +32,7 @@ class Game {
         void cullPlayerBullets();
         void handleBulletHits();
 
-        void handleExtraControls();
+        void handleExtraControls(float deltaTime);
 
         void handleAudio();
 

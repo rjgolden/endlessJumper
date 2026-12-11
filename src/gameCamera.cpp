@@ -36,18 +36,22 @@ void GameCamera::follow(Vector2 playerPosition, float playerVelocityY,  bool deb
     else if(!inDoorArea)  camera.target.y += ((targetY+128.0f) - camera.target.y) * (followSpeed * deltaTime);
 }
 
-void GameCamera::shakeCamera(){
-    shakeTimer = 0.5f;        // Lasts 0.5 seconds
-    float deltaTime = GetFrameTime();
-    deltaTime = std::min(deltaTime, 0.05f);
+void GameCamera::shakeCamera(float deltaTime) {
 
-    // camera shake
-    Vector2 cameraShakeOffset = { 0.0f, 0.0f };
+    cameraShakeOffset = { 0.0f, 0.0f };
+    shakeTimer = 0.5;
+    
     if (shakeTimer > 0.0f) {
+
         shakeTimer -= deltaTime;
-        float currentIntensity = shakeIntensity * (shakeTimer / 0.5f);
-        cameraShakeOffset.x = (GetRandomValue(-100, 100) / 100.0f) * currentIntensity;
-        cameraShakeOffset.y = (GetRandomValue(-100, 100) / 100.0f) * currentIntensity;
-        camera.target = (Vector2){ middle.x + cameraShakeOffset.x, middle.y + cameraShakeOffset.y };
+        shakeTime += deltaTime;
+
+        // Fade out shake over time
+        float strength = shakeTimer / shakeDuration;
+
+        // Sine wave movement
+        cameraShakeOffset.x = sin(shakeTime * 35.0f) * shakeIntensity * strength;
+        cameraShakeOffset.y = sin(shakeTime * 45.0f) * shakeIntensity * strength;
+        camera.target = (Vector2){ middle.x + cameraShakeOffset.x, biggestY + cameraShakeOffset.y };
     }
 }

@@ -9,15 +9,20 @@ class GameCamera {
         GameCamera();
         Camera2D camera;
         void follow(Vector2 playerPosition, float playerVelocityY, bool debugMovement, bool inDoorArea, float endHeight, float deltaTime);
-        void shakeCamera();
+        void shakeCamera(float deltaTime);
         void resetCamera();
 
         bool ascending{true};
         float biggestY{Globals::startingPosition.y};
 
     private:
-        float shakeTimer{0.0f};
-        float shakeIntensity{16.0f};
+
+        float shakeTimer{};
+        float shakeDuration{0.5f};
+        float shakeIntensity{8.0f};
+        float shakeTime{};
+
+        Vector2 cameraShakeOffset{};
         Vector2 middle = {Globals::startingPosition};
 
 };

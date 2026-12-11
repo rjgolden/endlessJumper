@@ -6,6 +6,7 @@
 #include "globals.hpp"
 #include "platforms.hpp"
 #include "projectile.hpp"
+#include "animator.hpp"
 
 class Player {
 
@@ -34,7 +35,7 @@ class Player {
         void getMovementInputKeyboard();
         void getMovementInputController();
 
-        const Rectangle getHitbox();
+        Rectangle getHitbox() const;
         std::vector<Projectile>& getBullets();
 
         // width/height for both collisions and textures (currently)
@@ -110,5 +111,6 @@ class Player {
         bool leftWallJumped{true};
         bool rightWallJumped{true};
 
+        Animator playerAnimator{};
         playerState currentState{playerState::IDLE_RIGHT};
 };

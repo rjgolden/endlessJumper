@@ -9,9 +9,9 @@ Platforms::~Platforms(){}
 void Platforms::generatePlatforms(Rng &rng) {
     platformArr.clear();
     platformArr.push_back({
-        static_cast<float>(rng.range(Globals::leftEdge + 32, Globals::rightEdge - 110)),
-        rng.range(175.0f, 200.0f),
-        rng.range(90.0f, 100.0f),
+        Globals::leftEdge + 32.0f,
+        200.0f,  // starting y value
+        Globals::middleWidth - 64.0f, // starting width
         platformHeight,
         false,
         false
@@ -26,20 +26,20 @@ void Platforms::generatePlatforms(Rng &rng) {
 }
 
 Rectangle Platforms::generatePlatform(const Rectangle& previous, Rng& rng) {
-    float x = rng.range(Globals::leftEdge + 16, Globals::rightEdge - 132);
-    float y = previous.y - (rng.range(90, 100));
-    float width = rng.range(90, 100);
+    float x = rng.range(Globals::leftEdge + 64.0f, Globals::rightEdge - 128.0f);
+    float y = previous.y - (rng.range(90.0f, 100.0f));
+    float width = rng.range(80.0f, 100.0f);
     
     // Keep horizontal distance from the previous platform
     if (std::abs(x - previous.x) < horizantleSpacing) x = previous.x + (x >= previous.x ? horizantleSpacing : -horizantleSpacing);
-    x = std::clamp(x, 170.0f, 740.0f);
+    x = std::clamp(x, Globals::leftEdge + 64.0f, Globals::rightEdge - 128.0f);
 
     return {x, y, width, platformHeight};
 }
 
 void Platforms::drawPlatforms(){
     for (auto& platform : platformArr) {
-        if(platform.falsePlatform) platformColor = WHITE;
+        //if(platform.falsePlatform) platformColor = WHITE;
         DrawRectangleLinesEx(platform.rect, 2.0f, platform.onPlatform ? RED : GRAY);
     }
 }

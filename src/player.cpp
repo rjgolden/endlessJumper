@@ -26,7 +26,7 @@ void Player::update(std::vector<Platform>& platforms, float deltaTime) {
 
     shootBullets(deltaTime);
     updateAnimationState(); 
-    Assets::playerAnimator.update(deltaTime);
+    playerAnimator.update(deltaTime);
 }
 
 void Player::updateMovementDebug(float deltaTime){
@@ -453,7 +453,7 @@ void Player::setAnimationState(playerState newState) {
     if (newState == currentState) return;
 
     currentState = newState;
-    Assets::playerAnimator.play(Assets::playerAnimations[static_cast<std::size_t>(newState)]);
+    playerAnimator.play(Assets::playerAnimations[static_cast<std::size_t>(newState)]);
 }
 
 // Drawing
@@ -463,7 +463,7 @@ void Player::drawPlayer() {
     if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
         float frameWidth = clip.texture->width / clip.frameCount;
         float frameHeight = clip.texture->height;
-        Assets::playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
+        playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
     }
     DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
 
@@ -487,7 +487,7 @@ void Player::drawBullets() {
     }
 }
 
-const Rectangle Player::getHitbox(){
+Rectangle Player::getHitbox() const {
     return Rectangle{position.x-(width*0.5f), position.y-(height*0.5f), width, height};
 }
 

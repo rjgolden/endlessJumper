@@ -18,11 +18,9 @@ namespace Assets {
     extern std::array<Music, 1> musicTracks;
 
     extern std::array<Texture2D, playerAnimationCount> playerTextures;
-    extern Animator playerAnimator;
     extern std::array<AnimationClip, playerAnimationCount> playerAnimations;
 
     extern std::array<Texture2D, enemyAnimationCount> enemyTextures;
-    extern Animator enemyAnimator;
     extern std::array<AnimationClip, enemyAnimationCount> enemyAnimations;
 
     extern std::array<Texture2D, goldTextureCount> goldNuggetTextures;

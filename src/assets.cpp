@@ -8,11 +8,9 @@ namespace Assets {
     std::array<Music, 1> musicTracks{};
 
     std::array<Texture2D, playerAnimationCount> playerTextures{};
-    Animator playerAnimator{};
     std::array<AnimationClip, playerAnimationCount> playerAnimations{};
 
     std::array<Texture2D, enemyAnimationCount> enemyTextures{};
-    Animator enemyAnimator{};
     std::array<AnimationClip, enemyAnimationCount> enemyAnimations{};
 
     std::array<Texture2D, goldTextureCount> goldNuggetTextures{};
@@ -109,6 +107,7 @@ void Assets::LoadAudio(){
 }
 
 void Assets::UnloadAssets(){
+    
     for (Texture2D& texture : playerTextures) {
         if (texture.id != 0) UnloadTexture(texture);
     }
