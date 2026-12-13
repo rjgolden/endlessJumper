@@ -17,7 +17,6 @@ namespace Globals {
     constexpr int middleWidth{rightEdge - leftEdge};  
     constexpr int ceilingHeight{-(screenHeight*screensPerFloor)};
 
-    constexpr int platformCount{(screensPerFloor*4) + 1};
     constexpr int collectibleCount{5};
     constexpr int enemyCount{1};
 

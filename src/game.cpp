@@ -28,12 +28,8 @@ void Game::resetGame(){
     if(currentRun.player.resetGame){
         //rng.gen.seed(rng.rd()); // random seed
         rng.gen.seed(seed); // set seed
+        currentRun = Run{};
         currentRun.floor = generateFloor(rng);
-        currentRun.stats = RunStats{};
-        currentRun.player.reset();
-        currentRun.gameCamera.camera.target = Globals::startingPosition; 
-        currentRun.gameCamera.biggestY = Globals::startingPosition.y;   
-        currentRun.gameCamera.ascending = true;
     }
 }
 
@@ -58,10 +54,12 @@ void Game::update(float deltaTime){
                     currentRun.stats.deaths += 1;
                     state = GameState::DEAD;
             }
+            if(currentRun.player.health <= 0) state = GameState::DEAD;
             if(!currentRun.player.debugMovement && (currentRun.player.position.y < (endZone.y + endZone.height))) state = GameState::WIN;
-            
+
             handlePickups();
             handleDoors();
+            handleEnemyContact();
 
             cullPlayerBullets();
             handleBulletHits();
@@ -165,6 +163,14 @@ void Game::handleDoors(){
     }
 }
 
+void Game::handleEnemyContact(){
+    for(Enemy& enemy : currentRun.floor.enemies.enemyArr){
+        if(enemy.currentState == enemyState::DEAD) continue;
+        if(CheckCollisionCircleRec(enemy.position, enemy.radius, currentRun.player.getHitbox())){
+            currentRun.player.takeDamage(1, enemy.position);
+        }
+    }
+}
 
 void Game::cullPlayerBullets(){
      // Remove bullets at window boundaries if in main section
@@ -200,7 +206,6 @@ void Game::handleBulletHits(){
                 float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
                 
                 if (length > 0.001f) { direction.x /= length; direction.y /= length; } 
-                else direction = {enemy.position.x - bullet.position.x, enemy.position.y - bullet.position.y}; 
         
                 enemy.knockbackVelocity.x = direction.x * bullet.knockbackStrength;
                 enemy.knockbackVelocity.y = direction.y * bullet.knockbackStrength;
@@ -227,6 +232,7 @@ void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_R)) {currentRun.player.resetGame = true; resetGame();} // Will reset seed (temp)
     if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng); // Will continue from seed (random)
     if(IsKeyPressed(KEY_P)) state = GameState::PAUSED;
+    if(IsKeyPressed(KEY_L)) currentRun.player.takeDamage(1, {1.0f, 0.0f});
 }
 
 void Game::handleAudio(){
@@ -358,6 +364,7 @@ void Game::drawUI(){
             DrawText("Debug Mode", 20*scale, 120*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
             DrawText(TextFormat("FPS: %d", GetFPS()), 20*scale, 140*scale, 20*scale, YELLOW);
             DrawText(TextFormat("Time Elapsed: %.2f", currentRun.stats.time), 20*scale, 160*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Health: %d", currentRun.player.health), 20*scale, 180*scale, 20*scale, GREEN);
             break;
         }
     }

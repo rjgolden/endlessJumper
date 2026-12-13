@@ -28,6 +28,7 @@ class Game {
 
         void handlePickups();
         void handleDoors();
+        void handleEnemyContact();
 
         void cullPlayerBullets();
         void handleBulletHits();

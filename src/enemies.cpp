@@ -50,6 +50,7 @@ void Enemies::chasePlayer(Vector2 &playerPosition, float deltaTime){
         enemy.knockbackVelocity.x *= decay;
         enemy.knockbackVelocity.y *= decay; 
 
+        setAnimationState(enemy.currentState, enemy);
     }
 }
 
@@ -86,9 +87,6 @@ void Enemies::drawHealthBars(Enemy& enemy){
 void Enemies::updateAnimationState() {
     for(Enemy& enemy : enemyArr){
         if (enemy.currentState == enemyState::DEAD) continue;
-        enemyState next = enemyState::CHASE;
-        //set states here s
-        setAnimationState(next, enemy);
         enemy.animator.update(GetFrameTime());
     }
 }

@@ -20,9 +20,9 @@ class Collectibles {
 
         Collectibles();
         ~Collectibles();
-        void drawCollectibles();
-        void resetCollectibles();
         void generateCollectibles(const std::vector<Platform>& platforms, Rng& rng);
+        void drawCollectibles();
+        
         std::array<Collectible, Globals::collectibleCount> collectibleArr{};
         std::array<Vector2, Globals::collectibleCount> collectiblePositions{};
 

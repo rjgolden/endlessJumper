@@ -46,8 +46,8 @@ void Particles::updateParticles(Platforms& platforms, float deltaTime) {
             particle.rotation += particle.velocity.x * deltaTime;
 
             
-            if(particle.velocity.x > 0.0f) particle.velocity.x -= 0.5f;
-            if(particle.velocity.x < 0.0f) particle.velocity.x += 0.5f;
+            if(particle.velocity.x > 0.0f) particle.velocity.x -= 0.5f * deltaTime;
+            if(particle.velocity.x < 0.0f) particle.velocity.x += 0.5f * deltaTime;
     
             if(particle.position.y >= Globals::floorY - (halfHeight * particle.scale)) {
                 particle.position.y = Globals::floorY - (halfHeight * particle.scale); 

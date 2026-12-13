@@ -2,7 +2,7 @@
 #include <raylib.h>
 
 struct AnimationClip {
-    Texture2D* texture = nullptr;
+    Texture2D* texture{nullptr};
     int frameCount{1};
     float fps{12.0f};
     bool loop{true};

@@ -10,8 +10,8 @@
 Player::Player(){}
 Player::~Player(){}
 
+// calls all update functions
 void Player::update(std::vector<Platform>& platforms, float deltaTime) {
-    firedThisFrame = false;
     resetGame = false;
     if(debugMovement) {
         updateMovementDebug(deltaTime);
@@ -29,6 +29,7 @@ void Player::update(std::vector<Platform>& platforms, float deltaTime) {
     playerAnimator.update(deltaTime);
 }
 
+// update stuff
 void Player::updateMovementDebug(float deltaTime){
     getMovementInputKeyboard();
     if(movingLeft) position.x -= 500.0f * deltaTime;
@@ -37,14 +38,9 @@ void Player::updateMovementDebug(float deltaTime){
     if(movingDown) position.y += 500.0f * deltaTime;
 }
 
-void Player::reset(){
-    position = Globals::startingPosition;
-    velocity = {0.0f, 0.0f};
-    isInAir = false;
-}
-
 void Player::updateMovement(float deltaTime){
 
+    if(invincibleTimer > 0.0f) invincibleTimer -= deltaTime;
     const float frameScale = deltaTime * Globals::referenceFPS;
     Vector2 appliedForces = {0.0f, gravity};
 
@@ -214,9 +210,15 @@ void Player::updateMovement(float deltaTime){
     if(velocity.y > maxDownVelocity) velocity.y = maxDownVelocity;
     if(velocity.y < -maxDownVelocity) velocity.y = -maxDownVelocity;
 
-    position.x += velocity.x * frameScale;
     previousY = position.y;
+    position.x += velocity.x * frameScale;
     position.y += velocity.y * frameScale;
+    
+    position.x += (knockbackVelocity.x) * deltaTime;
+    position.y += (knockbackVelocity.y) * deltaTime;
+    float decay = std::exp(-8.0f * deltaTime);
+    knockbackVelocity.x *= decay;
+    knockbackVelocity.y *= decay; 
 
 }
 
@@ -328,8 +330,31 @@ void Player::checkCollisions(std::vector<Platform>& platforms) {
     }
 }
 
+bool Player::takeDamage(int amount, Vector2 from){
+    if(invincibleTimer > 0.0f || debugMovement) return false;
+    health -= amount;
+    invincibleTimer = 1.0f;
+    hurtThisFrame = true;
+    // Direction away from player
+    Vector2 direction = {position.x - from.x, position.y - from.y};
+    float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
+    if (length > 0.001f) {direction.x /= length; direction.y /= length;} 
+    velocity.x = 0.0f;
+    velocity.y = 0.0f;
+    if(isInAir) {
+        knockbackVelocity.x = direction.x * 900.0f;
+        knockbackVelocity.y = direction.y * 900.0f;
+    }
+    else{
+        knockbackVelocity.x = direction.x * 300.0f;
+        knockbackVelocity.y = direction.y * 300.0f;
+    }
+    return true;
+}
+
 void Player::shootBullets(float deltaTime){
 
+    firedThisFrame = false;
     shootTimer -= deltaTime;
     Vector2 center{position.x, position.y};
 
@@ -378,6 +403,7 @@ void Player::shootBullets(float deltaTime){
     }
 }
 
+// input
 void Player::getMovementInputKeyboard(){
     movingLeft = IsKeyDown(KEY_A);
     movingRight = IsKeyDown(KEY_D);
@@ -431,6 +457,7 @@ void Player::getShootingInputController() {
     else if (IsGamepadButtonDown(0, GAMEPAD_BUTTON_RIGHT_FACE_RIGHT)) shootingRight = true;
 }
 
+// animation & drawing
 void Player::updateAnimationState() {
     playerState next = lastDirection ? playerState::IDLE_RIGHT : playerState::IDLE_LEFT;
     if (shootingUp) next = playerState::ATTACK_UP;
@@ -456,16 +483,17 @@ void Player::setAnimationState(playerState newState) {
     playerAnimator.play(Assets::playerAnimations[static_cast<std::size_t>(newState)]);
 }
 
-// Drawing
 void Player::drawPlayer() {
     AnimationClip& clip = Assets::playerAnimations[static_cast<int>(currentState)];
 
     if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
         float frameWidth = clip.texture->width / clip.frameCount;
         float frameHeight = clip.texture->height;
-        playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
+        if(invincibleTimer <= 0.0f) playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
+        else {if(static_cast<int>(invincibleTimer * 10) % 2) playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});}
     }
-    DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
+    if(invincibleTimer <= 0.0f) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
+    else {if(static_cast<int>(invincibleTimer * 10) % 2) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);}
 
 }
 
@@ -487,6 +515,7 @@ void Player::drawBullets() {
     }
 }
 
+// getters  
 Rectangle Player::getHitbox() const {
     return Rectangle{position.x-(width*0.5f), position.y-(height*0.5f), width, height};
 }

@@ -21,7 +21,7 @@ class Player {
         void updateMovementDebug(float deltaTime);
         void checkCollisions(std::vector<Platform>& platforms);
         void shootBullets(float deltaTime);
-        void reset();
+        bool takeDamage(int amount, Vector2 from);
 
         // draw/animate
         void drawPlayer();
@@ -35,16 +35,18 @@ class Player {
         void getMovementInputKeyboard();
         void getMovementInputController();
 
-        Rectangle getHitbox() const;
+        Rectangle getHitbox() const; 
         std::vector<Projectile>& getBullets();
 
         // width/height for both collisions and textures (currently)
-        const float width{32.0f}; 
-        const float height{32.0f};
+        static constexpr float width{32.0f}; 
+        static constexpr float height{32.0f};
         
         // public posision/velocity for ease of access
         Vector2 position{Globals::startingPosition}; // center of player (not sprite top-left)
         Vector2 velocity{};
+
+        int health{100};
 
         // public flags
         bool firedThisFrame{};
@@ -66,14 +68,15 @@ class Player {
         float previousY{};
         float airFriction{0.85f};
         float airAcceleration{0.6f};
-        const float gravity{0.5f};
-        const float groundAcceleration{0.7f};
-        const float groundFriction{0.75f};
-        const float wallRiseFriction{1.00f};
-        const float wallFallFriction{0.70f};
-        const float movementPressDelay{5.0f / Globals::referenceFPS}; // 5 frames/sec
-        const float maxJumpHoldTime{14.0f / Globals::referenceFPS}; // 14 frames/sec
-        const float jumpHoldForce{0.6f};
+        Vector2 knockbackVelocity{};
+        static constexpr float gravity{0.5f};
+        static constexpr float groundAcceleration{0.7f};
+        static constexpr float groundFriction{0.75f};
+        static constexpr float wallRiseFriction{1.00f};
+        static constexpr float wallFallFriction{0.70f};
+        static constexpr float movementPressDelay{5.0f / Globals::referenceFPS}; // 5 frames/sec
+        static constexpr float maxJumpHoldTime{14.0f / Globals::referenceFPS}; // 14 frames/sec
+        static constexpr float jumpHoldForce{0.6f};
 
         // bullets
         std::vector<Projectile> bullets;
@@ -81,6 +84,11 @@ class Player {
         float fireRate{4.0f};
         float shootTimer{};
         float angleStrength{0.5f};
+
+        // health stuff
+        int maxHealth{3};
+        float invincibleTimer{};
+        bool hurtThisFrame{};
 
         // shooting flags
         bool shootingLeft{};
