@@ -18,7 +18,9 @@ namespace Globals {
     constexpr int ceilingHeight{-(screenHeight*screensPerFloor)};
 
     constexpr int collectibleCount{5};
-    constexpr int enemyCount{1};
+    constexpr int flyerCount{4};
+    constexpr int walkerCount{1};
+    constexpr int enemyCount{flyerCount+walkerCount};
 
     constexpr Vector2 startingPosition{static_cast<float>(screenWidth/2.0f), static_cast<float>(floorY-32.0f)};
 };

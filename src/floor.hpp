@@ -1,8 +1,6 @@
 #pragma once
-#include "assets.hpp"
 #include "player.hpp"
 #include "platforms.hpp"
-#include "gameCamera.hpp"
 #include "collectibles.hpp"
 #include "enemies.hpp"
 #include "particles.hpp"

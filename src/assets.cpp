@@ -10,8 +10,10 @@ namespace Assets {
     std::array<Texture2D, playerAnimationCount> playerTextures{};
     std::array<AnimationClip, playerAnimationCount> playerAnimations{};
 
-    std::array<Texture2D, enemyAnimationCount> enemyTextures{};
-    std::array<AnimationClip, enemyAnimationCount> enemyAnimations{};
+    std::array<Texture2D, enemyFlyerAnimationCount> enemyFlyerTextures{};
+    std::array<AnimationClip, enemyFlyerAnimationCount> enemyFlyerAnimations{};
+    std::array<Texture2D, enemyWalkerAnimationCount> enemyWalkerTextures{};
+    std::array<AnimationClip, enemyWalkerAnimationCount> enemyWalkerAnimations{};
 
     std::array<Texture2D, goldTextureCount> goldNuggetTextures{};
 
@@ -31,6 +33,7 @@ namespace Assets {
 
 void Assets::LoadAssets() {
 
+    // player 
     std::array<const char*, playerAnimationCount> playerAimationPaths = {{
             "src/resources/animations/playerIdleLeft.png",
             "src/resources/animations/playerIdleRight.png",
@@ -52,20 +55,31 @@ void Assets::LoadAssets() {
         playerTextures[i] = LoadTexture(playerAimationPaths[i]);
         int frameCount = playerTextures[i].width / 32.0f;
         playerAnimations[i] = AnimationClip{&playerTextures[i], frameCount, 12.0f, true, false};
-    }
+    }   
 
-    constexpr std::array<const char*, enemyAnimationCount> enemyAnimationPaths = {{
-        "src/resources/animations/flyEnemy.png",
-        "src/resources/animations/flyEnemy.png",
+    // enemies 
+    constexpr std::array<const char*, enemyFlyerAnimationCount> enemyFlyerAnimationPaths = {{
         "src/resources/animations/flyEnemy.png"
     }};
 
-    for (std::size_t i = 0; i < enemyAnimationCount; i++) {
-        enemyTextures[i] = LoadTexture(enemyAnimationPaths[i]);
-        int frameCount = enemyTextures[i].width / 16.0f;
-        enemyAnimations[i] = AnimationClip{&enemyTextures[i], frameCount, 12.0f, true, false};
+    for (std::size_t i = 0; i < enemyFlyerAnimationCount; i++) {
+        enemyFlyerTextures[i] = LoadTexture(enemyFlyerAnimationPaths[i]);
+        int frameCount = enemyFlyerTextures[i].width / 16.0f;
+        enemyFlyerAnimations[i] = AnimationClip{&enemyFlyerTextures[i], frameCount, 12.0f, true, false};
     }
 
+     constexpr std::array<const char*, enemyWalkerAnimationCount> enemyWalkerAnimationPaths = {{
+        "src/resources/animations/bugWalkLeft.png",
+        "src/resources/animations/bugWalkRight.png"
+    }};
+
+    for (std::size_t i = 0; i < enemyFlyerAnimationCount; i++) {
+        enemyWalkerTextures[i] = LoadTexture(enemyWalkerAnimationPaths[i]);
+        int frameCount = enemyWalkerTextures[i].width / 16.0f;
+        enemyWalkerAnimations[i] = AnimationClip{&enemyWalkerTextures[i], frameCount, 12.0f, true, false};
+    }
+
+    // gold nugget textures
     constexpr std::array<const char*, goldTextureCount> goldTexturePaths = {{
         "src/resources/goldNugget.png",
     }};
@@ -74,8 +88,13 @@ void Assets::LoadAssets() {
         goldNuggetTextures[i] = LoadTexture(goldTexturePaths[i]);
     }
 
+    // render textures 
     lightMap = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
     target = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
+    SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
+    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
+
+    // misc. textures
     bulletTexture = LoadTexture("src/resources/bullet.png");
     background1 = LoadTexture("src/resources/bg1.png");
     background2 = LoadTexture("src/resources/bg2.png");
@@ -85,9 +104,6 @@ void Assets::LoadAssets() {
     pauseScreen = LoadTexture("src/resources/pauseScreen.png");
     gameOverScreen = LoadTexture("src/resources/gameOverScreen.png");
     winScreen = LoadTexture("src/resources/winScreen.png");
-
-    SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
-    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
 
 }
 
@@ -119,7 +135,10 @@ void Assets::UnloadAssets(){
     for (Texture2D& texture : playerTextures) {
         if (texture.id != 0) UnloadTexture(texture);
     }
-    for (Texture2D& texture : enemyTextures) {
+    for (Texture2D& texture : enemyFlyerTextures) {
+        if (texture.id != 0) UnloadTexture(texture);
+    }
+    for (Texture2D& texture : enemyWalkerTextures) {
         if (texture.id != 0) UnloadTexture(texture);
     }
     for (Texture2D& texture : goldNuggetTextures) {

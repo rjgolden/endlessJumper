@@ -1,7 +1,5 @@
 
 #include "floor.hpp"
-#include "palette.hpp"
-#include "globals.hpp"
 #include "rng.hpp"
 
 Floor generateFloor(Rng& rng) {

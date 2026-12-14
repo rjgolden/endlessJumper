@@ -20,8 +20,10 @@ namespace Assets {
     extern std::array<Texture2D, playerAnimationCount> playerTextures;
     extern std::array<AnimationClip, playerAnimationCount> playerAnimations;
 
-    extern std::array<Texture2D, enemyAnimationCount> enemyTextures;
-    extern std::array<AnimationClip, enemyAnimationCount> enemyAnimations;
+    extern std::array<Texture2D, enemyFlyerAnimationCount> enemyFlyerTextures;
+    extern std::array<AnimationClip, enemyFlyerAnimationCount> enemyFlyerAnimations;
+    extern std::array<Texture2D, enemyWalkerAnimationCount> enemyWalkerTextures;
+    extern std::array<AnimationClip, enemyWalkerAnimationCount> enemyWalkerAnimations;
 
     extern std::array<Texture2D, goldTextureCount> goldNuggetTextures;
 

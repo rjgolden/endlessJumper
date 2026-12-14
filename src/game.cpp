@@ -65,6 +65,7 @@ void Game::update(float deltaTime){
             handleBulletHits();
             handleAudio();
             std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
+            std::erase_if(currentRun.floor.enemies.enemyArr, [](const Enemy& e) { return e.currentState == enemyState::DEAD; });
 
             handleExtraControls(deltaTime);
             currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, endZone.y, deltaTime);
@@ -224,7 +225,19 @@ void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera(deltaTime);
     if(IsKeyPressed(KEY_M)) currentRun.player.debugMovement = !currentRun.player.debugMovement;
     if(IsKeyPressed(KEY_R)) {currentRun.player.resetGame = true; resetGame();} // Will reset seed (temp)
-    if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng); // Will continue from seed (random)
+    if(IsKeyPressed(KEY_F)) {
+        TraceLog(LOG_INFO,
+            "Enemy array size before reset: %i",
+            static_cast<int>(currentRun.floor.enemies.enemyArr.size())
+        );
+
+        currentRun.floor = generateFloor(rng);
+
+        TraceLog(LOG_INFO,
+            "Enemy array size after reset: %i",
+            static_cast<int>(currentRun.floor.enemies.enemyArr.size())
+        );
+    }
     if(IsKeyPressed(KEY_P)) state = GameState::PAUSED;
     if(IsKeyPressed(KEY_L)) currentRun.player.takeDamage(1, {1.0f, 0.0f});
 }
@@ -254,7 +267,7 @@ void Game::draw(){
     // ======================================================== //
     BeginTextureMode(Assets::lightMap);
     // {
-        ClearBackground(LIGHTGRAY); // screen tint (black for complete dark, etc.)
+        ClearBackground(WHITE); // screen tint (black for complete dark, etc.)
         BeginBlendMode(BLEND_ADDITIVE); 
         // {
             if(state == GameState::PLAYING || state == GameState::PAUSED) Functions::drawLightCircle({GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera)}, 115.0f, Fade(YELLOW, 0.60f), BLANK);
@@ -344,15 +357,15 @@ void Game::drawUI(){
             DrawText(TextFormat("Time: %.2f", currentRun.stats.time), 250*scale, 20*scale, 20*scale, YELLOW);
             DrawText(TextFormat("FPS: %d", GetFPS()), 540*scale, 20*scale, 20*scale, YELLOW);
             DrawText("M: Debug Mode", 240*scale, 300*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
-            if(state == GameState::PAUSED) DrawTexture(Assets::pauseScreen, 0, 0, WHITE);
+            if(state == GameState::PAUSED) DrawTextureEx(Assets::pauseScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
             break;
         }
         case(GameState::DEAD): {
-            DrawTexture(Assets::gameOverScreen, 0, 0, WHITE);
+            DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
             break;
         }
         case(GameState::WIN): {
-            DrawTexture(Assets::winScreen, 0, 0, WHITE);
+            DrawTextureEx(Assets::winScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
             break;
         }
     }
