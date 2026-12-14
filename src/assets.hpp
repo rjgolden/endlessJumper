@@ -32,4 +32,8 @@ namespace Assets {
     extern Texture2D background2;
     extern Texture2D shopBackground;
     extern Texture2D wallTile;
+    extern Texture2D startScreen;
+    extern Texture2D pauseScreen;
+    extern Texture2D gameOverScreen;
+    extern Texture2D winScreen;
 }

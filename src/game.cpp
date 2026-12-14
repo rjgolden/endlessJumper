@@ -73,13 +73,7 @@ void Game::update(float deltaTime){
         case(GameState::PAUSED): {
             // for pause
             handleAudio();
-            for(auto& sound : Assets::sounds){
-                PauseSound(sound);
-            }
             if(IsKeyPressed(KEY_P)){
-                for(auto& sound : Assets::sounds){
-                        ResumeSound(sound);
-                }
                 state = GameState::PLAYING;
             }
             break;
@@ -236,7 +230,7 @@ void Game::handleExtraControls(float deltaTime){
 }
 
 void Game::handleAudio(){
-    UpdateMusicStream(Assets::musicTracks[0]);
+    //UpdateMusicStream(Assets::musicTracks[0]);
     if(currentRun.player.firedThisFrame) PlaySound(Assets::sounds[0]);
 }
 
@@ -249,7 +243,7 @@ void Game::drawBackground(){
         DrawTextureEx(Assets::background2, {0, backgroundPlacement}, 0.0f, 1.0f, WHITE);
         backgroundPlacement += Globals::screenHeight;
     }
-    DrawRectangle(Globals::leftEdge, Globals::floorY, Globals::middleWidth, Globals::floorHeight*10, BLACK);  // Floor
+    DrawRectangle(0-Globals::screenWidth, Globals::floorY, Globals::screenWidth*2, Globals::floorHeight*10, BLACK);  // Floor
     DrawRectangleRec(endZone, {50, 205, 50, 178});      // Complete zone
 }
 
@@ -279,12 +273,7 @@ void Game::draw(){
         BeginMode2D(currentRun.gameCamera.camera);
 
         switch(state){
-            case(GameState::TITLE): {
-                ClearBackground(GRAY);
-                DrawText("PRESS ENTER TO PLAY", Globals::halfScreenWidth - 200, Globals::halfScreenHeight, 40, GREEN);
-                break;
-            }
-            case GameState::PAUSED:
+            case(GameState::PAUSED): 
             case(GameState::PLAYING): {
                 ClearBackground(BLACK);
                 drawBackground();
@@ -297,19 +286,8 @@ void Game::draw(){
                 currentRun.player.drawBullets();
                 break;
             }
-            case(GameState::DEAD): {
-                ClearBackground(RED);
-                DrawText("DEAD. ENTER TO RESTART", Globals::halfScreenWidth, Globals::halfScreenHeight, 40, GREEN);
-                break;
-            }
-            case(GameState::WIN): {
-                ClearBackground(GREEN);
-                DrawText("YOU WIN! ENTER TO RESTART", Globals::halfScreenWidth, Globals::halfScreenHeight, 40, BLACK);
-                break;
-            }
         }
-        
-
+    
         EndMode2D();
     
         // Draw light map
@@ -354,17 +332,27 @@ void Game::draw(){
 
 void Game::drawUI(){
     switch(state){
+        case(GameState::TITLE): {
+                DrawTexture(Assets::startScreen, 0, 0, WHITE);
+                break;
+            }
         case GameState::PAUSED:
         case(GameState::PLAYING): {
-            DrawText(TextFormat("Gold: %d", static_cast<int>(currentRun.stats.gold)), 20*scale, 20*scale, 20*scale, YELLOW);
-            DrawText(TextFormat("Deaths: %d", static_cast<int>(currentRun.stats.deaths)), 20*scale, 40*scale, 20*scale, YELLOW);
-            DrawText(TextFormat("Player Y: %d", static_cast<int>(currentRun.player.position.y)), 20*scale, 60*scale, 20*scale, YELLOW);
-            DrawText("Ascending", 20*scale, 80*scale, 20*scale, currentRun.gameCamera.ascending ? GREEN : RED);
-            DrawText("F11: Fullscreen", 10*scale, 100*scale, 20*scale, YELLOW);
-            DrawText("Debug Mode", 20*scale, 120*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
-            DrawText(TextFormat("FPS: %d", GetFPS()), 20*scale, 140*scale, 20*scale, YELLOW);
-            DrawText(TextFormat("Time Elapsed: %.2f", currentRun.stats.time), 20*scale, 160*scale, 20*scale, YELLOW);
-            DrawText(TextFormat("Health: %d", currentRun.player.health), 20*scale, 180*scale, 20*scale, GREEN);
+            DrawText(TextFormat("Health: %d", currentRun.player.health), 20*scale, 20*scale, 20*scale, GREEN);
+            DrawText(TextFormat("Gold: %d", static_cast<int>(currentRun.stats.gold)), 20*scale, 40*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Deaths: %d", static_cast<int>(currentRun.stats.deaths)), 20*scale, 60*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("Time: %.2f", currentRun.stats.time), 250*scale, 20*scale, 20*scale, YELLOW);
+            DrawText(TextFormat("FPS: %d", GetFPS()), 540*scale, 20*scale, 20*scale, YELLOW);
+            DrawText("M: Debug Mode", 240*scale, 300*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
+            if(state == GameState::PAUSED) DrawTexture(Assets::pauseScreen, 0, 0, WHITE);
+            break;
+        }
+        case(GameState::DEAD): {
+            DrawTexture(Assets::gameOverScreen, 0, 0, WHITE);
+            break;
+        }
+        case(GameState::WIN): {
+            DrawTexture(Assets::winScreen, 0, 0, WHITE);
             break;
         }
     }

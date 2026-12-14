@@ -22,6 +22,10 @@ namespace Assets {
     Texture2D shopBackground{};
     Texture2D background1{};
     Texture2D background2{};
+    Texture2D startScreen{};
+    Texture2D pauseScreen{};
+    Texture2D gameOverScreen{};
+    Texture2D winScreen{};
 
 }
 
@@ -77,6 +81,10 @@ void Assets::LoadAssets() {
     background2 = LoadTexture("src/resources/bg2.png");
     shopBackground = LoadTexture("src/resources/shopBackground.png");
     wallTile = LoadTexture("src/resources/wallTile.png");
+    startScreen = LoadTexture("src/resources/startScreen.png");
+    pauseScreen = LoadTexture("src/resources/pauseScreen.png");
+    gameOverScreen = LoadTexture("src/resources/gameOverScreen.png");
+    winScreen = LoadTexture("src/resources/winScreen.png");
 
     SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
@@ -125,6 +133,10 @@ void Assets::UnloadAssets(){
     if (bulletTexture.id != 0) UnloadTexture(bulletTexture);
     if (target.id != 0) UnloadRenderTexture(target);
     if (lightMap.id != 0) UnloadRenderTexture(lightMap);
+    if (startScreen.id != 0) UnloadTexture(startScreen);
+    if (pauseScreen.id != 0) UnloadTexture(pauseScreen);
+    if (gameOverScreen.id != 0) UnloadTexture(gameOverScreen);
+    if (winScreen.id != 0) UnloadTexture(winScreen);
 
 }
 
