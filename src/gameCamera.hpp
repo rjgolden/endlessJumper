@@ -6,6 +6,7 @@
 class GameCamera {
 
     public:
+    
         GameCamera();
         Camera2D camera;
         void follow(Vector2 playerPosition, float playerVelocityY, bool debugMovement, bool inDoorArea, float endHeight, float deltaTime);

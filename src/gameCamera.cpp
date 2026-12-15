@@ -30,8 +30,8 @@ void GameCamera::follow(Vector2 playerPosition, float playerVelocityY,  bool deb
     
     // Follow target or player 
     if(debugMovement){
-        camera.target.x += (playerPosition.x - camera.target.x) * deltaTime;
-        camera.target.y += (playerPosition.y- camera.target.y) * deltaTime;
+        camera.target.x += (playerPosition.x-camera.target.x);
+        camera.target.y += (playerPosition.y-camera.target.y);
     }
     else if(!inDoorArea)  camera.target.y += ((targetY+128.0f) - camera.target.y) * (followSpeed * deltaTime);
 }

@@ -17,6 +17,7 @@ Game::Game(){
 }
 
 void Game::run(){ // main loop that runs every frame
+    //Functions::toggleFullscreenWindow();
     while (!WindowShouldClose()) {   
         float deltaTime = GetFrameTime();                 // ALL deltaTime derived from this line
         deltaTime = std::min(GetFrameTime(), 0.05f);
@@ -24,6 +25,7 @@ void Game::run(){ // main loop that runs every frame
         draw();
     }
 }
+
 void Game::resetGame(){
     if(currentRun.player.resetGame){
         //rng.gen.seed(rng.rd()); // random seed
@@ -211,7 +213,7 @@ void Game::handleBulletHits(){
                 PlaySound(Assets::sounds[1]);
             
                 if(enemy.currentHealth <= 0.0f) {
-                    currentRun.floor.particles.explodeNuggets(enemy.position, WHITE, 0);
+                    currentRun.floor.particles.explodeNuggets(enemy.position, WHITE, 0, GetRandomValue(1,3));
                     enemy.currentState = enemyState::DEAD;
                     break;
                 }
@@ -223,23 +225,18 @@ void Game::handleBulletHits(){
 void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
     if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera(deltaTime);
-    if(IsKeyPressed(KEY_M)) currentRun.player.debugMovement = !currentRun.player.debugMovement;
     if(IsKeyPressed(KEY_R)) {currentRun.player.resetGame = true; resetGame();} // Will reset seed (temp)
-    if(IsKeyPressed(KEY_F)) {
-        TraceLog(LOG_INFO,
-            "Enemy array size before reset: %i",
-            static_cast<int>(currentRun.floor.enemies.enemyArr.size())
-        );
-
-        currentRun.floor = generateFloor(rng);
-
-        TraceLog(LOG_INFO,
-            "Enemy array size after reset: %i",
-            static_cast<int>(currentRun.floor.enemies.enemyArr.size())
-        );
-    }
+    if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng);
     if(IsKeyPressed(KEY_P)) state = GameState::PAUSED;
     if(IsKeyPressed(KEY_L)) currentRun.player.takeDamage(1, {1.0f, 0.0f});
+    if(IsKeyPressed(KEY_M)) {
+        currentRun.player.debugMovement = !currentRun.player.debugMovement; 
+        currentRun.floor.enemies.debug = !currentRun.floor.enemies.debug;
+        if(currentRun.floor.enemies.debug) {
+            currentRun.gameCamera.camera.target.x = currentRun.player.position.x;
+            currentRun.gameCamera.camera.target.y = currentRun.player.position.y;
+        }
+    }
 }
 
 void Game::handleAudio(){
@@ -346,7 +343,7 @@ void Game::draw(){
 void Game::drawUI(){
     switch(state){
         case(GameState::TITLE): {
-                DrawTexture(Assets::startScreen, 0, 0, WHITE);
+                DrawTextureEx(Assets::startScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
                 break;
             }
         case GameState::PAUSED:
@@ -361,7 +358,7 @@ void Game::drawUI(){
             break;
         }
         case(GameState::DEAD): {
-            DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
+            DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, RED);
             break;
         }
         case(GameState::WIN): {

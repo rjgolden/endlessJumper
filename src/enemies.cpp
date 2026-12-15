@@ -29,14 +29,28 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
         float x = rng.range(platformLeftEdge, platformRightEdge);
         float y = spawnPlatform.rect.y;
         Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
-        Enemy walker = {x, y, healthBar, enemyType::WALKER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT};
+        Enemy walker = {x, y-16.0f, healthBar, enemyType::WALKER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
         enemyArr.push_back(walker);
         enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
     }
 }
 
+void Enemies::update(Vector2 &playerPosition, float deltaTime){
+    for (size_t i{0}; i < enemyArr.size(); i++) {
+        if(enemyArr[i].currentState == enemyState::DEAD) continue;
+        if (enemyArr[i].type == enemyType::FLYER) {
+            updateFlyer(playerPosition, enemyArr[i], deltaTime);
+            resolveEnemyCollisions(i);
+        }
+        else if(enemyArr[i].type == enemyType::WALKER) {
+            updateWalker(enemyArr[i], deltaTime);
+        }
+    }
+    updateAnimationState(); 
+}
+
+
 void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime){
-   
     float dx = playerPosition.x - enemy.position.x;
     float dy = playerPosition.y - enemy.position.y;
     float length = std::sqrt(dx*dx + dy*dy);
@@ -67,46 +81,53 @@ void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime
 }
 
 void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
-    if(enemy.position.x <= enemy.platformLeftEdge){
-        enemy.currentState = enemyState::WALK_RIGHT;
-        enemy.direction = -enemy.direction;
-    }
+    enemyState newState = enemy.currentState;
+    enemy.velocity.y += 300.0f * deltaTime;
+    enemy.position.x += enemy.direction * enemy.velocity.x * deltaTime;
+    enemy.position.y += enemy.velocity.y * deltaTime;
+
     if(enemy.position.x >= enemy.platformRightEdge){
-        enemy.currentState = enemyState::WALK_LEFT;
-        enemy.direction = -enemy.direction;
+        newState = enemyState::WALK_LEFT;
+        enemy.direction = -1.0f;
+    }
+    if(enemy.position.x <= enemy.platformLeftEdge){
+        newState = enemyState::WALK_RIGHT;
+        enemy.direction = 1.0f;
+    }
+
+    TraceLog(LOG_INFO, TextFormat("enemyY: %f\n", enemy.position.y));
+    if(enemy.position.y + 8.0f >= enemy.platformCollisionY){
+        enemy.position.y = enemy.platformCollisionY - 8.0f;
+        enemy.velocity.y = 0.0f;
     }
 
     // Apply knockback
     enemy.position.x += (enemy.knockbackVelocity.x) * deltaTime;
+    enemy.position.y += (enemy.knockbackVelocity.y) * deltaTime;
 
     // Knockback decay
     float decay = std::exp(-8.0f * deltaTime);
     enemy.knockbackVelocity.x *= decay;
     enemy.knockbackVelocity.y *= decay; 
 
-    enemy.position.x += enemy.direction * 30.0f * deltaTime;
-    setAnimationState(enemy.currentState, enemy);
+    setAnimationState(newState, enemy);
     //position.x += direction * speed * deltaTime
 }
 
-void Enemies::resolveEnemyCollisions() {
-    for (size_t i = 0; i < enemyArr.size(); i++) {
-        for (size_t j = i + 1; j < enemyArr.size(); j++) {
-            Enemy& a = enemyArr[i];
-            Enemy& b = enemyArr[j];
-            if(a.type == enemyType::WALKER || b.type == enemyType::WALKER) continue;
+void Enemies::resolveEnemyCollisions(size_t i) {
+    Enemy& a = enemyArr[i];
+    for(size_t j{i + 1}; j < enemyArr.size(); j++) {
+        Enemy& b = enemyArr[j];
+        Vector2 diff = Vector2Subtract(b.position, a.position);
+        float distance = Vector2Length(diff);
+        float minDistance = a.radius + b.radius;
 
-            Vector2 diff = Vector2Subtract(b.position, a.position);
-            float distance = Vector2Length(diff);
-            float minDistance = a.radius + b.radius;
-
-            if (distance < minDistance && distance > 0.001f) {
-                Vector2 direction = Vector2Scale(diff, 1.0f / distance);
-                float overlap = minDistance - distance;
-                Vector2 correction = Vector2Scale(direction, overlap * 0.5f);
-                a.position = Vector2Subtract(a.position, correction);
-                b.position = Vector2Add(b.position, correction);
-            }
+        if (distance < minDistance && distance > 0.001f) {
+            Vector2 direction = Vector2Scale(diff, 1.0f / distance);
+            float overlap = minDistance - distance;
+            Vector2 correction = Vector2Scale(direction, overlap * 0.5f);
+            a.position = Vector2Subtract(a.position, correction);
+            b.position = Vector2Add(b.position, correction);
         }
     }
 }
@@ -141,9 +162,12 @@ void Enemies::drawEnemies(){
             enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
         }
 
-         drawHealthBars(enemy);
-         DrawCircleLines(enemy.position.x, enemy.position.y, enemy.radius, RED); // hitbox
-         DrawCircleLines(enemy.position.x, enemy.position.y, enemy.attackRadius, MAGENTA); // attack radius
+        // debug stuff
+        if(debug){
+            drawHealthBars(enemy);
+            DrawCircleLines(enemy.position.x, enemy.position.y, enemy.radius, RED); // hitbox
+            DrawCircleLines(enemy.position.x, enemy.position.y, enemy.attackRadius, MAGENTA); // attack radius
+        }
     }
 }
 
@@ -167,33 +191,23 @@ void Enemies::updateAnimationState() {
 }
 
 void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
-
+    
     if (enemy.currentState == enemyState::DEAD) return;
     if (newState == enemy.currentState) return;
-
+    
     enemy.currentState = newState;
-
+    if(enemy.type == enemyType::FLYER){
+        enemy.animator.play(Assets::enemyFlyerAnimations[0]);
+    }
+    
     if (enemy.type == enemyType::WALKER) {
-        if (newState == enemyState::WALK_LEFT) {
+        if (enemy.currentState == enemyState::WALK_LEFT) {
+            TraceLog(LOG_INFO, "In walk left animator.play");
             enemy.animator.play(Assets::enemyWalkerAnimations[0]);
         }
-        else if (newState == enemyState::WALK_RIGHT) {
+        else if (enemy.currentState == enemyState::WALK_RIGHT) {
+            TraceLog(LOG_INFO, "In walk right animator.play");
             enemy.animator.play(Assets::enemyWalkerAnimations[1]);
         }
     }
-}
-
-void Enemies::update(Vector2 &playerPosition, float deltaTime){
-    for (Enemy& enemy : enemyArr) {
-        if(enemy.currentState == enemyState::DEAD) continue;
-        if (enemy.type == enemyType::FLYER) {
-            updateFlyer(playerPosition, enemy, deltaTime);
-            resolveEnemyCollisions();
-        }
-         else if (enemy.type == enemyType::WALKER) {
-            updateWalker(enemy, deltaTime);
-            break;
-        }
-    }
-    updateAnimationState(); 
 }

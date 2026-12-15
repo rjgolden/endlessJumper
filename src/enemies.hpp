@@ -15,17 +15,18 @@ struct Enemy {
     enemyType type{};
     float platformLeftEdge{};
     float platformRightEdge{};
+    enemyState currentState{};
+    float platformCollisionY{};
+    // values above this line manually set in generateEnemies()
 
     // eventually values will be decided based on enemy type; currently have default values
-    enemyState currentState{}; 
-    Animator animator;
+    Animator animator{};
     Vector2 velocity{75.0f, 75.0f};
     Vector2 knockbackVelocity{};
-    float radius{16.0f};
+    float radius{8.0f};
     float attackRadius{270.0f};
     float maxHealth{20.0f};
     float currentHealth{maxHealth};
-
     float direction{1.0f};
     int platformIndex{-1};
 };
@@ -38,14 +39,16 @@ class Enemies {
         ~Enemies();
         void update(Vector2 &playerPosition, float deltaTime);
         void generateEnemies(const std::vector<Platform>& platforms, Rng& rng);
+        void drawEnemies();
+        std::vector<Enemy> enemyArr{};
+        bool debug{false};
+
+    private:
+
         void updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime);
         void updateWalker(Enemy &enemy, float deltaTime);
-        void resolveEnemyCollisions();
-        void drawEnemies();
+        void resolveEnemyCollisions(size_t i);
         void drawHealthBars(Enemy& enemy);
-        
-        std::vector<Enemy> enemyArr{};
-
         void updateAnimationState();
         void setAnimationState(enemyState newState, Enemy& enemy);
 };

@@ -5,8 +5,8 @@
 Particles::Particles(){}
 Particles::~Particles(){}
 
-void Particles::explodeNuggets(Vector2 position, Color tint, int textureIndex) {
-    for (int i{0}; i < nuggetDropCount; i++) {
+void Particles::explodeNuggets(Vector2 position, Color tint, int textureIndex, int amount) {
+    for (int i{0}; i < amount; i++) {
         for (Particle& particle : particlesArr) {
             if (particle.life <= 0.0f) {
                 particle = {position,                                          // position
@@ -39,17 +39,15 @@ void Particles::updateParticles(Platforms& platforms, float deltaTime) {
             Texture2D& texture = Assets::goldNuggetTextures[particle.textureIndex];
             float halfWidth = texture.width/2;
             float halfHeight = texture.height/2;
+            float decay = std::exp(-1.5f * deltaTime);
             particle.previousY = particle.position.y;
             particle.velocity.y += gravity * deltaTime;
             particle.position.x += particle.velocity.x * deltaTime; 
             particle.position.y += particle.velocity.y * deltaTime;
             particle.rotation += particle.velocity.x * deltaTime;
-
-            
-            if(particle.velocity.x > 0.0f) particle.velocity.x -= 0.5f * deltaTime;
-            if(particle.velocity.x < 0.0f) particle.velocity.x += 0.5f * deltaTime;
     
             if(particle.position.y >= Globals::floorY - (halfHeight * particle.scale)) {
+                particle.velocity.x *= decay;
                 particle.position.y = Globals::floorY - (halfHeight * particle.scale); 
             }
 
@@ -81,6 +79,7 @@ void Particles::updateParticles(Platforms& platforms, float deltaTime) {
 
                 if (horizontalCollision && crossedPlatform && falling) {   
                     particle.position.y = platformTop - halfHeight;
+                    particle.velocity.x *= decay;
                     particle.velocity.y = 0.0f;
                 }
             }

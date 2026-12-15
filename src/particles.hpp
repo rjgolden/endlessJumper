@@ -26,7 +26,7 @@ class Particles {
         void updateParticles(Platforms& platform, float deltaTime);
         void drawParticles();
         void clearParticles();
-        void explodeNuggets(Vector2 position, Color tint, int textureIndex);
+        void explodeNuggets(Vector2 position, Color tint, int textureIndex, int amount);
 
         std::array<Particle, 1000> particlesArr;
 

@@ -73,7 +73,7 @@ void Assets::LoadAssets() {
         "src/resources/animations/bugWalkRight.png"
     }};
 
-    for (std::size_t i = 0; i < enemyFlyerAnimationCount; i++) {
+    for (std::size_t i = 0; i < enemyWalkerAnimationCount; i++) {
         enemyWalkerTextures[i] = LoadTexture(enemyWalkerAnimationPaths[i]);
         int frameCount = enemyWalkerTextures[i].width / 16.0f;
         enemyWalkerAnimations[i] = AnimationClip{&enemyWalkerTextures[i], frameCount, 12.0f, true, false};

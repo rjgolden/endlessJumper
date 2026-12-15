@@ -18,7 +18,7 @@ namespace Globals {
     constexpr int ceilingHeight{-(screenHeight*screensPerFloor)};
 
     constexpr int collectibleCount{5};
-    constexpr int flyerCount{4};
+    constexpr int flyerCount{1};
     constexpr int walkerCount{1};
     constexpr int enemyCount{flyerCount+walkerCount};
 
