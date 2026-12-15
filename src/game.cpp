@@ -232,6 +232,7 @@ void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_M)) {
         currentRun.player.debugMovement = !currentRun.player.debugMovement; 
         currentRun.floor.enemies.debug = !currentRun.floor.enemies.debug;
+        currentRun.floor.particles.debug = !currentRun.floor.particles.debug;
         if(currentRun.floor.enemies.debug) {
             currentRun.gameCamera.camera.target.x = currentRun.player.position.x;
             currentRun.gameCamera.camera.target.y = currentRun.player.position.y;

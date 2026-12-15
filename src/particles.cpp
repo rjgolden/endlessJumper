@@ -99,9 +99,11 @@ void Particles::drawParticles() {
         Vector2 origin = {halfWidth * particle.scale, halfHeight * particle.scale};
         
         DrawTexturePro(texture, source, dest, origin, particle.rotation, particle.tint);
-        // Collision hitbox (not rotated)
-        DrawRectangleLines(particle.position.x, particle.position.y, texture.width * particle.scale, texture.height * particle.scale, RED);
-        // Collectible hitbox 
-        DrawCircleLines(particle.position.x, particle.position.y, particle.radius*particle.scale, YELLOW);
+        if(debug){
+            // Collision hitbox (not rotated)
+            DrawRectangleLines(particle.position.x, particle.position.y, texture.width * particle.scale, texture.height * particle.scale, RED);
+            // Collectible hitbox 
+            DrawCircleLines(particle.position.x, particle.position.y, particle.radius*particle.scale, YELLOW);
+        }
     }
 }

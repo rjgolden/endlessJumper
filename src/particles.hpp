@@ -29,11 +29,12 @@ class Particles {
         void explodeNuggets(Vector2 position, Color tint, int textureIndex, int amount);
 
         std::array<Particle, 1000> particlesArr;
+        bool debug{};
 
     private:
     
         float gravity{300.0f};
         int nuggetDropCount{10};
         static constexpr int goldTextureCount{1};
-
+        
 };
