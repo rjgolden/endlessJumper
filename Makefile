@@ -1,8 +1,10 @@
-
 #**************************************************************************************************
 # Raylib C++ Game Makefile
 # Windows / PowerShell / MinGW / w64devkit
 #**************************************************************************************************
+
+# Always run recipes with cmd.exe, so the Windows commands below work from any terminal
+SHELL := cmd.exe
 
 # Project configuration
 PROJECT_NAME = Game
@@ -75,7 +77,7 @@ $(TARGET): $(OBJECTS)
 
 # Compile C++ source files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
-	@mkdir -p $(OBJ_DIR)
+	@mkdir "$(subst /,\,$(OBJ_DIR))" 2>nul || exit 0
 	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 # Include generated header dependencies
@@ -91,5 +93,7 @@ release:
 
 # Clean generated files
 clean:
-	rm -rf build debug.exe release.exe
+	@if exist build rmdir /s /q build
+	@if exist debug.exe del /q debug.exe
+	@if exist release.exe del /q release.exe
 	@echo Build files cleaned.
