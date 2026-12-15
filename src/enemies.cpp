@@ -12,6 +12,7 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
     // flyers
     for(int i{}; i<Globals::flyerCount; i++){
         float x = rng.range(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);
+        //float y = rng.range(Globals::ceilingHeight, Globals::halfScreenHeight);
         float y = rng.range(0, Globals::halfScreenHeight);
         Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
         Enemy flyer = {x, y, healthBar, enemyType::FLYER, 0.0f, 0.0f, enemyState::IDLE};
@@ -21,9 +22,9 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
 
     // walkers
     for(int i{}; i<Globals::walkerCount; i++){
-        //int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
-        //Platform spawnPlatform = platforms[randomPlatformIndex];
-        Platform spawnPlatform = platforms[0]; // First for testing
+        int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
+        Platform spawnPlatform = platforms[randomPlatformIndex];
+        //Platform spawnPlatform = platforms[0]; // First for testing
         float platformLeftEdge = spawnPlatform.rect.x;
         float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
         float x = rng.range(platformLeftEdge, platformRightEdge);
@@ -51,6 +52,7 @@ void Enemies::update(Vector2 &playerPosition, float deltaTime){
 
 
 void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime){
+    float halfWidth = 8.0f;
     float dx = playerPosition.x - enemy.position.x;
     float dy = playerPosition.y - enemy.position.y;
     float length = std::sqrt(dx*dx + dy*dy);
@@ -68,6 +70,14 @@ void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime
         enemy.position.y += (dy * enemy.velocity.y) * deltaTime;
     }
 
+    if (enemy.position.x - halfWidth <= Globals::leftEdge){
+        enemy.position.x = Globals::leftEdge + halfWidth;
+    }
+
+    if (enemy.position.x + halfWidth >= Globals::rightEdge){
+        enemy.position.x = Globals::rightEdge - halfWidth;
+    }
+
     // Apply knockback
     enemy.position.x += (enemy.knockbackVelocity.x) * deltaTime;
     enemy.position.y += (enemy.knockbackVelocity.y) * deltaTime;
@@ -82,6 +92,7 @@ void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime
 
 void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
     enemyState newState = enemy.currentState;
+    float halfWidth = 8.0f;
     enemy.velocity.y += 300.0f * deltaTime;
     enemy.position.x += enemy.direction * enemy.velocity.x * deltaTime;
     enemy.position.y += enemy.velocity.y * deltaTime;
@@ -95,10 +106,18 @@ void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
         enemy.direction = 1.0f;
     }
 
-    TraceLog(LOG_INFO, TextFormat("enemyY: %f\n", enemy.position.y));
-    if(enemy.position.y + 8.0f >= enemy.platformCollisionY){
-        enemy.position.y = enemy.platformCollisionY - 8.0f;
+    if(enemy.position.y + halfWidth >= enemy.platformCollisionY){
+        enemy.position.y = enemy.platformCollisionY - halfWidth;
         enemy.velocity.y = 0.0f;
+    }
+  
+    if (enemy.position.x - halfWidth <= Globals::leftEdge){
+        enemy.position.x = Globals::leftEdge + halfWidth;
+    }
+
+    if (enemy.position.x + halfWidth >= Globals::rightEdge){
+        enemy.position.x = Globals::rightEdge - halfWidth;
+    
     }
 
     // Apply knockback
@@ -106,7 +125,7 @@ void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
     enemy.position.y += (enemy.knockbackVelocity.y) * deltaTime;
 
     // Knockback decay
-    float decay = std::exp(-8.0f * deltaTime);
+    float decay = std::exp(-halfWidth * deltaTime);
     enemy.knockbackVelocity.x *= decay;
     enemy.knockbackVelocity.y *= decay; 
 

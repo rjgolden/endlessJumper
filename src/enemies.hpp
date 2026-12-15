@@ -23,6 +23,7 @@ struct Enemy {
     Animator animator{};
     Vector2 velocity{75.0f, 75.0f};
     Vector2 knockbackVelocity{};
+    Vector2 widthHeight{16.0f, 16.0f};
     float radius{8.0f};
     float attackRadius{270.0f};
     float maxHealth{20.0f};
