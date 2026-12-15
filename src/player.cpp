@@ -492,8 +492,10 @@ void Player::drawPlayer() {
         if(invincibleTimer <= 0.0f) playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});
         else {if(static_cast<int>(invincibleTimer * 10) % 2) playerAnimator.draw({position.x - frameWidth * 0.5f, position.y - frameHeight * 0.5f});}
     }
-    if(invincibleTimer <= 0.0f) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
-    else {if(static_cast<int>(invincibleTimer * 10) % 2) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);}
+    if(debugMovement){
+        if(invincibleTimer <= 0.0f) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);
+        else {if(static_cast<int>(invincibleTimer * 10) % 2) DrawRectangleLines(position.x-(width/2), position.y-(height/2), width, height, RED);}
+    }
 
 }
 

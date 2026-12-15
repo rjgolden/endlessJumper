@@ -12,8 +12,7 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
     // flyers
     for(int i{}; i<Globals::flyerCount; i++){
         float x = rng.range(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);
-        //float y = rng.range(Globals::ceilingHeight, Globals::halfScreenHeight);
-        float y = rng.range(0, Globals::halfScreenHeight);
+        float y = rng.range(Globals::ceilingHeight, Globals::halfScreenHeight);
         Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
         Enemy flyer = {x, y, healthBar, enemyType::FLYER, 0.0f, 0.0f, enemyState::IDLE};
         enemyArr.push_back(flyer);
@@ -39,7 +38,7 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
 void Enemies::update(Vector2 &playerPosition, float deltaTime){
     for (size_t i{0}; i < enemyArr.size(); i++) {
         if(enemyArr[i].currentState == enemyState::DEAD) continue;
-        if (enemyArr[i].type == enemyType::FLYER) {
+        else if (enemyArr[i].type == enemyType::FLYER) {
             updateFlyer(playerPosition, enemyArr[i], deltaTime);
             resolveEnemyCollisions(i);
         }
@@ -221,11 +220,9 @@ void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
     
     if (enemy.type == enemyType::WALKER) {
         if (enemy.currentState == enemyState::WALK_LEFT) {
-            TraceLog(LOG_INFO, "In walk left animator.play");
             enemy.animator.play(Assets::enemyWalkerAnimations[0]);
         }
         else if (enemy.currentState == enemyState::WALK_RIGHT) {
-            TraceLog(LOG_INFO, "In walk right animator.play");
             enemy.animator.play(Assets::enemyWalkerAnimations[1]);
         }
     }
