@@ -368,21 +368,27 @@ void Player::shootBullets(float deltaTime){
             direction = {0.0f, 1.0f};
         }
         else if (shootingLeft){
+            lastDirection = false;
             direction = {-1.0f, 0.0f};
         }
         else if (shootingRight){
+            lastDirection = true;
             direction = {1.0f, 0.0f};
         }
         else if (shootingNE){
+            lastDirection = true;
             direction = {1.0f, -1.0f};
         }
         else if (shootingSE){
+            lastDirection = true;
             direction = {1.0f, 1.0f};
         }
         else if (shootingSW){
+            lastDirection = false;
             direction = {-1.0f, 1.0f};
         }
         else if (shootingNW){
+            lastDirection = false;
             direction = {-1.0f, -1.0f};
         }
 
@@ -464,8 +470,8 @@ void Player::updateAnimationState() {
     else if (shootingDown) next = playerState::ATTACK_DOWN;
     else if (isSlidingLeft) next = playerState::SLIDE_LEFT;
     else if (isSlidingRight) next = playerState::SLIDE_RIGHT;
-    else if (shootingLeft && !isSlidingLeft) next = playerState::ATTACK_LEFT;
-    else if (shootingRight && !isSlidingRight) next = playerState::ATTACK_RIGHT;
+    else if ((shootingLeft || shootingNW || shootingSW) && !isSlidingLeft) next = playerState::ATTACK_LEFT;
+    else if ((shootingRight || shootingNE || shootingSE) && !isSlidingRight) next = playerState::ATTACK_RIGHT;
     else if (!lastDirection && isInAir && velocity.y >= 0.0f) next = playerState::FALL_LEFT;
     else if (lastDirection && isInAir && velocity.y >= 0.0f) next = playerState::FALL_RIGHT;
     else if(isInAir && velocity.y >= 0.0f)  next = playerState::FALL_RIGHT;

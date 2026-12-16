@@ -38,4 +38,5 @@ namespace Assets {
     extern Texture2D pauseScreen;
     extern Texture2D gameOverScreen;
     extern Texture2D winScreen;
+    extern Shader hitShader;
 }

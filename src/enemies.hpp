@@ -29,6 +29,7 @@ struct Enemy {
     float maxHealth{20.0f};
     float currentHealth{maxHealth};
     float direction{1.0f};
+    float hitFlash{};
     int platformIndex{-1};
 };
 

@@ -49,6 +49,7 @@ void Game::update(float deltaTime){
             currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
             currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
             currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
+            clock.UpdateClock(deltaTime);
 
             Vector2 playerScreenPos = GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera);
             if(playerScreenPos.y > Globals::screenHeight && currentRun.gameCamera.ascending && !currentRun.player.debugMovement) {
@@ -209,6 +210,7 @@ void Game::handleBulletHits(){
                 
                 // Remove bullet 
                 enemy.currentHealth -= bullet.damage;
+                enemy.hitFlash = 1.0f;
                 bullet.remove = true; 
                 PlaySound(Assets::sounds[1]);
             
@@ -282,7 +284,6 @@ void Game::draw(){
     // {
         // 2D mode - where game is drawn to virtual screen
         BeginMode2D(currentRun.gameCamera.camera);
-
         switch(state){
             case(GameState::PAUSED): 
             case(GameState::PLAYING): {
@@ -298,7 +299,6 @@ void Game::draw(){
                 break;
             }
         }
-    
         EndMode2D();
     
         // Draw light map
@@ -352,7 +352,8 @@ void Game::drawUI(){
             DrawText(TextFormat("Health: %d", currentRun.player.health), 20*scale, 20*scale, 20*scale, GREEN);
             DrawText(TextFormat("Gold: %d", static_cast<int>(currentRun.stats.gold)), 20*scale, 40*scale, 20*scale, YELLOW);
             DrawText(TextFormat("Deaths: %d", static_cast<int>(currentRun.stats.deaths)), 20*scale, 60*scale, 20*scale, YELLOW);
-            DrawText(TextFormat("Time: %.2f", currentRun.stats.time), 250*scale, 20*scale, 20*scale, YELLOW);
+            //DrawText(TextFormat("Time: %.2f", currentRun.stats.time), 250*scale, 20*scale, 20*scale, YELLOW);
+            clock.DrawClock(Vector2{250, 20}, 20, scale, WHITE);
             DrawText(TextFormat("FPS: %d", GetFPS()), 540*scale, 20*scale, 20*scale, YELLOW);
             DrawText("M: Debug Mode", 240*scale, 300*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
             if(state == GameState::PAUSED) DrawTextureEx(Assets::pauseScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);

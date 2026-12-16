@@ -28,6 +28,7 @@ namespace Assets {
     Texture2D pauseScreen{};
     Texture2D gameOverScreen{};
     Texture2D winScreen{};
+    Shader hitShader{};
 
 }
 
@@ -105,6 +106,9 @@ void Assets::LoadAssets() {
     gameOverScreen = LoadTexture("src/resources/gameOverScreen.png");
     winScreen = LoadTexture("src/resources/winScreen.png");
 
+    // shaders
+    hitShader = LoadShader(0, "src/hitFlash.fs");
+
 }
 
 void Assets::LoadAudio(){
@@ -156,6 +160,7 @@ void Assets::UnloadAssets(){
     if (pauseScreen.id != 0) UnloadTexture(pauseScreen);
     if (gameOverScreen.id != 0) UnloadTexture(gameOverScreen);
     if (winScreen.id != 0) UnloadTexture(winScreen);
+    if (hitShader.id != 0)  UnloadShader(hitShader);
 
 }
 

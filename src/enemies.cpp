@@ -37,6 +37,9 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
 
 void Enemies::update(Vector2 &playerPosition, float deltaTime){
     for (size_t i{0}; i < enemyArr.size(); i++) {
+        enemyArr[i].hitFlash -= deltaTime * 8.0f;
+        if (enemyArr[i].hitFlash < 0.0f) enemyArr[i].hitFlash = 0.0f;
+
         if(enemyArr[i].currentState == enemyState::DEAD) continue;
         else if (enemyArr[i].type == enemyType::FLYER) {
             updateFlyer(playerPosition, enemyArr[i], deltaTime);
@@ -151,10 +154,8 @@ void Enemies::resolveEnemyCollisions(size_t i) {
 }
 
 void Enemies::drawEnemies(){
-   
     for (Enemy& enemy : enemyArr) {
         if(enemy.currentState == enemyState::DEAD) continue;
-        
         AnimationClip clip{};
         switch(enemy.type) {
             case(enemyType::FLYER): {
@@ -174,11 +175,21 @@ void Enemies::drawEnemies(){
                 } 
             }
         }
+        BeginShaderMode(Assets::hitShader);
+        SetShaderValue(
+            Assets::hitShader,
+            GetShaderLocation(Assets::hitShader, "flashAmount"),
+            &enemy.hitFlash,
+            SHADER_UNIFORM_FLOAT
+        );
+
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
             float frameWidth = clip.texture->width / clip.frameCount;
             float frameHeight = clip.texture->height;
             enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
         }
+        EndShaderMode();
+
 
         // debug stuff
         if(debug){

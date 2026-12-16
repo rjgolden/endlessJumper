@@ -81,7 +81,7 @@ class Player {
         // bullets
         std::vector<Projectile> bullets;
         float bulletRotation{};
-        float fireRate{4.0f};
+        float fireRate{6.0f};
         float shootTimer{};
         float angleStrength{0.5f};
 

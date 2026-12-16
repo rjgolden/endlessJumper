@@ -2,6 +2,7 @@
 #include "player.hpp"
 #include "floor.hpp"
 #include "gameCamera.hpp"
+#include "clock.hpp"
 
 struct RunStats {
     int gold{};
@@ -46,6 +47,8 @@ class Game {
         Rng rng{};
         Run currentRun{};
         unsigned seed{1234u};
+
+        Clock clock;
 
         Rectangle endZone{0, -640.0f, Globals::screenWidth, 64.0f};
         float scale{1.0f};
