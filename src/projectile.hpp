@@ -13,3 +13,5 @@ struct Projectile {
     float shotSpeed{300.0f};
     bool remove{false};
 };
+
+void homingProjectile(Projectile& projectile, Vector2 position, float deltaTime);

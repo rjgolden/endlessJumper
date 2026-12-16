@@ -65,7 +65,7 @@ void Game::update(float deltaTime){
             handleEnemyContact();
 
             cullPlayerBullets();
-            handleBulletHits();
+            handleBulletHits(deltaTime);
             handleAudio();
             std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
             std::erase_if(currentRun.floor.enemies.enemyArr, [](const Enemy& e) { return e.currentState == enemyState::DEAD; });
@@ -190,11 +190,12 @@ void Game::cullPlayerBullets(){
     }
 }
 
-void Game::handleBulletHits(){
+void Game::handleBulletHits(float deltaTime){
     for(Enemy& enemy : currentRun.floor.enemies.enemyArr){
         if(enemy.currentState == enemyState::DEAD) continue;
         for (Projectile& bullet : currentRun.player.getBullets()) {
             if (bullet.remove) continue;  
+            homingProjectile(bullet, enemy.position, deltaTime);
             if(CheckCollisionCircles(enemy.position, enemy.radius, {bullet.position.x - (Assets::bulletTexture.width/2), bullet.position.y}, bullet.radius)){
 
                 // Direction away from bullet
