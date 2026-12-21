@@ -6,6 +6,8 @@
 #include "assets.hpp"
 #include "animator.hpp"
 #include "platforms.hpp"
+#include "projectile.hpp"
+#include "gameCamera.hpp"
 #include "rng.hpp"
 
 struct Enemy {
@@ -30,6 +32,9 @@ struct Enemy {
     float currentHealth{maxHealth};
     float direction{1.0f};
     float hitFlash{};
+    float shootTimer{};
+    float fireRate{1.0f};
+    bool firedThisFrame{false};
     int platformIndex{-1};
 };
 
@@ -42,14 +47,22 @@ class Enemies {
         void update(Vector2 &playerPosition, float deltaTime);
         void generateEnemies(const std::vector<Platform>& platforms, Rng& rng);
         void drawEnemies();
-        std::vector<Enemy> enemyArr{};
+        void drawEnemyBullets();
+        std::vector<Enemy>& getEnemyArr();
+        std::vector<Projectile>& getEnemyBullets();
         bool debug{false};
 
     private:
 
+        std::vector<Enemy> enemyArr{};
+        std::vector<Projectile> enemyBullets{};
+        void shootEnemyBullets(Vector2 &target, Enemy &enemy, float deltaTime);
+        void updateEnemyBulletPositions(float deltaTime);
         void updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime);
         void updateWalker(Enemy &enemy, float deltaTime);
+        void udpateShooter(Vector2 &playerPosition, Enemy &enemy, float deltaTime);
         void resolveEnemyCollisions(size_t i);
+
         void drawHealthBars(Enemy& enemy);
         void updateAnimationState();
         void setAnimationState(enemyState newState, Enemy& enemy);

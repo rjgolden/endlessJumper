@@ -6,7 +6,6 @@
 
 struct RunStats {
     int gold{};
-    float time{};
     int deaths{};
 };
 
@@ -32,7 +31,9 @@ class Game {
         void handleEnemyContact();
 
         void cullPlayerBullets();
-        void handleBulletHits(float deltaTime);
+        void handleBulletHits();
+        void cullEnemyBullets();
+        void handleEnemyBulletHits();
 
         void handleExtraControls(float deltaTime);
 

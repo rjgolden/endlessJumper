@@ -325,7 +325,6 @@ void Player::checkCollisions(std::vector<Platform>& platforms) {
     if (position.y <= Globals::ceilingHeight)
     {
         position.y = Globals::ceilingHeight;
-
         if (velocity.y < 0.0f) velocity.y = 0.0f;
     }
 }
@@ -508,7 +507,7 @@ void Player::drawPlayer() {
 void Player::drawBullets() {
     
     /*
-    for (const Globals::Projectile& bullet : bullets)
+    for (const Projectile& bullet : bullets)
         DrawCircleLines(bullet.position.x - 8.0f, bullet.position.y, bullet.radius, BLUE);
     */
     

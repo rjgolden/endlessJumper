@@ -33,27 +33,49 @@ void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) 
         enemyArr.push_back(walker);
         enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
     }
+
+    // shooters
+    for(int i{}; i<Globals::shooterCount; i++){
+        int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
+        Platform spawnPlatform = platforms[randomPlatformIndex];
+        //Platform spawnPlatform = platforms[0]; // First for testing
+        float platformLeftEdge = spawnPlatform.rect.x;
+        float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
+        float x = rng.range(platformLeftEdge, platformRightEdge);
+        float y = spawnPlatform.rect.y;
+        Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
+        Enemy shooter = {x, y-16.0f, healthBar, enemyType::SHOOTER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
+        enemyArr.push_back(shooter);
+        enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
+    }
 }
 
 void Enemies::update(Vector2 &playerPosition, float deltaTime){
     for (size_t i{0}; i < enemyArr.size(); i++) {
+
         enemyArr[i].hitFlash -= deltaTime * 8.0f;
         if (enemyArr[i].hitFlash < 0.0f) enemyArr[i].hitFlash = 0.0f;
 
-        if(enemyArr[i].currentState == enemyState::DEAD) continue;
+        if(enemyArr[i].currentState == enemyState::DEAD) {
+            continue;
+        }
         else if (enemyArr[i].type == enemyType::FLYER) {
             updateFlyer(playerPosition, enemyArr[i], deltaTime);
             resolveEnemyCollisions(i);
         }
         else if(enemyArr[i].type == enemyType::WALKER) {
             updateWalker(enemyArr[i], deltaTime);
+            }
+        else if(enemyArr[i].type == enemyType::SHOOTER) {
+            udpateShooter(playerPosition, enemyArr[i], deltaTime);
+            updateEnemyBulletPositions(deltaTime);
         }
     }
     updateAnimationState(); 
 }
 
-
 void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime){
+    enemyState newState = enemy.currentState;
     float halfWidth = 8.0f;
     float dx = playerPosition.x - enemy.position.x;
     float dy = playerPosition.y - enemy.position.y;
@@ -64,8 +86,8 @@ void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime
     } 
 
     bool check = CheckCollisionCircleRec(enemy.position, enemy.attackRadius, {playerPosition.x-16.0f, playerPosition.y-16.0f, 32.0f, 32.0f}); 
-    if(check) enemy.currentState = enemyState::CHASE;
-    else enemy.currentState = enemyState::IDLE;
+    if(check) newState = enemyState::CHASE;
+    else newState = enemyState::IDLE;
 
     if(enemy.currentState == enemyState::CHASE){
         enemy.position.x += (dx * enemy.velocity.x) * deltaTime;
@@ -89,7 +111,7 @@ void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime
     enemy.knockbackVelocity.x *= decay;
     enemy.knockbackVelocity.y *= decay; 
 
-    setAnimationState(enemy.currentState, enemy);
+    setAnimationState(newState, enemy);
 }
 
 void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
@@ -135,6 +157,16 @@ void Enemies::updateWalker(Enemy &enemy, float deltaTime) {
     //position.x += direction * speed * deltaTime
 }
 
+void Enemies::udpateShooter(Vector2 &playerPosition, Enemy &enemy, float deltaTime){
+    updateWalker(enemy, deltaTime);
+
+    bool check = CheckCollisionCircleRec(enemy.position, enemy.attackRadius, {playerPosition.x-16.0f, playerPosition.y-16.0f, 32.0f, 32.0f}); 
+    if(check) enemy.currentState = enemyState::SHOOT;
+    else enemy.currentState = enemy.currentState;
+
+    if(enemy.currentState == enemyState::SHOOT) shootEnemyBullets(playerPosition, enemy, deltaTime);
+}
+
 void Enemies::resolveEnemyCollisions(size_t i) {
     Enemy& a = enemyArr[i];
     for(size_t j{i + 1}; j < enemyArr.size(); j++) {
@@ -151,6 +183,43 @@ void Enemies::resolveEnemyCollisions(size_t i) {
             b.position = Vector2Add(b.position, correction);
         }
     }
+}
+
+void Enemies::shootEnemyBullets(Vector2 &target, Enemy &enemy, float deltaTime){
+
+        enemy.firedThisFrame = false;
+        enemy.shootTimer -= deltaTime;
+        Vector2 center{enemy.position.x, enemy.position.y};
+        
+
+        if (enemy.shootTimer <= 0.0f) {
+            Vector2 direction{0.0f, 0.0f};
+            float dx = target.x - enemy.position.x;
+            float dy = target.y - enemy.position.y;
+            float length = std::sqrt(dx*dx + dy*dy);
+            if (length > 0) {
+                dx /= length;
+                dy /= length;
+            } 
+            direction = {dx, dy};
+
+            if (Vector2Length(direction) > 0.0f) {
+                direction = Vector2Normalize(direction);
+                enemyBullets.push_back({center, direction, Vector2Scale(direction, 25.0f), 0.0f});
+                enemy.shootTimer = 1.0f / enemy.fireRate;
+                enemy.firedThisFrame = true;
+            }
+        }
+}
+
+void Enemies::updateEnemyBulletPositions(float deltaTime){
+    for (Projectile& bullet : enemyBullets) {
+            if(bullet.remove) continue;
+            //bullet.velocity.y += bullet.gravity * deltaTime;
+            bullet.position.x += bullet.velocity.x * deltaTime;
+            bullet.position.y += bullet.velocity.y * deltaTime;
+            bullet.rotation += 720.0f * deltaTime;          
+        }
 }
 
 void Enemies::drawEnemies(){
@@ -174,7 +243,25 @@ void Enemies::drawEnemies(){
                     }
                 } 
             }
-        }
+            case(enemyType::SHOOTER): {
+                switch(enemy.currentState) {
+                    case(enemyState::WALK_LEFT):{
+                        clip =  Assets::enemyWalkerAnimations[0];
+                        break;
+                    }
+                    case(enemyState::WALK_RIGHT):{
+                        clip =  Assets::enemyWalkerAnimations[1];
+                        break;
+                    }
+                    case(enemyState::SHOOT):{
+                        clip =  Assets::enemyWalkerAnimations[1];
+                        break;
+                    }
+                } 
+            }
+        }  
+
+        // temporary - super ugly and wrong way to get shaders into enemy type
         BeginShaderMode(Assets::hitShader);
         SetShaderValue(
             Assets::hitShader,
@@ -182,7 +269,6 @@ void Enemies::drawEnemies(){
             &enemy.hitFlash,
             SHADER_UNIFORM_FLOAT
         );
-
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
             float frameWidth = clip.texture->width / clip.frameCount;
             float frameHeight = clip.texture->height;
@@ -190,6 +276,21 @@ void Enemies::drawEnemies(){
         }
         EndShaderMode();
 
+        BeginShaderMode(Assets::chargeShader);
+        if(enemy.shootTimer <= 0.4f){
+            SetShaderValue(
+                Assets::chargeShader,
+                GetShaderLocation(Assets::chargeShader, "flashAmount"),
+                &enemy.shootTimer,
+                SHADER_UNIFORM_FLOAT
+            );
+            if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
+                float frameWidth = clip.texture->width / clip.frameCount;
+                float frameHeight = clip.texture->height;
+                enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
+            }
+        }
+        EndShaderMode();
 
         // debug stuff
         if(debug){
@@ -197,6 +298,22 @@ void Enemies::drawEnemies(){
             DrawCircleLines(enemy.position.x, enemy.position.y, enemy.radius, RED); // hitbox
             DrawCircleLines(enemy.position.x, enemy.position.y, enemy.attackRadius, MAGENTA); // attack radius
         }
+    }
+}
+
+void Enemies::drawEnemyBullets(){
+    
+    for (const Projectile& bullet : enemyBullets)
+        DrawCircleLines(bullet.position.x - 8.0f, bullet.position.y, bullet.radius, BLUE);
+    
+    for (Projectile& bullet : enemyBullets) {
+        //DrawTextureEx(bulletTexture, {bullet.position.x - 8.0f, bullet.position.y}, bullet.rotation, 1.0f, WHITE);
+        const float bulletTextureWH = 16.0f;
+        DrawTexturePro(Assets::bulletTexture, {0.0f, 0.0f, bulletTextureWH, bulletTextureWH},
+            {bullet.position.x - (bulletTextureWH*0.5f), bullet.position.y, bulletTextureWH, bulletTextureWH},
+            {bulletTextureWH*0.5f, bulletTextureWH*0.5f},   // center of the sprite
+            bullet.rotation,
+            WHITE);
     }
 }
 
@@ -237,4 +354,12 @@ void Enemies::setAnimationState(enemyState newState, Enemy& enemy) {
             enemy.animator.play(Assets::enemyWalkerAnimations[1]);
         }
     }
+}
+
+std::vector<Enemy>& Enemies::getEnemyArr(){
+    return enemyArr;
+}
+
+std::vector<Projectile>& Enemies::getEnemyBullets(){
+    return enemyBullets;
 }

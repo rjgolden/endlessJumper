@@ -20,9 +20,10 @@ namespace Globals {
 
     // entity counts
     inline constexpr int collectibleCount{5};
-    inline constexpr int flyerCount{25};
-    inline constexpr int walkerCount{25};
-    inline constexpr int enemyCount{flyerCount+walkerCount};
+    inline constexpr int flyerCount{10};
+    inline constexpr int walkerCount{10};
+    inline constexpr int shooterCount{10};
+    inline constexpr int enemyCount{flyerCount+walkerCount+shooterCount};
 
     // player
     inline constexpr Vector2 startingPosition{static_cast<float>(screenWidth/2.0f), static_cast<float>(floorY-32.0f)};

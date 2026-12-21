@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include "player.hpp"
 #include "platforms.hpp"
 #include "collectibles.hpp"

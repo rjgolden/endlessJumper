@@ -2,7 +2,8 @@ build/DEBUG/obj/floor.o: src/floor.cpp src/floor.hpp src/player.hpp \
  C:/raylib/raylib/src/raylib.h src/animationConsts.hpp src/globals.hpp \
  src/platforms.hpp src/rng.hpp src/projectile.hpp src/animator.hpp \
  src/collectibles.hpp src/enemies.hpp C:/raylib/raylib/src/raymath.h \
- src/assets.hpp src/soundSystem.hpp src/particles.hpp src/doors.hpp
+ src/assets.hpp src/soundSystem.hpp src/gameCamera.hpp src/particles.hpp \
+ src/doors.hpp
 src/floor.hpp:
 src/player.hpp:
 C:/raylib/raylib/src/raylib.h:
@@ -17,5 +18,6 @@ src/enemies.hpp:
 C:/raylib/raylib/src/raymath.h:
 src/assets.hpp:
 src/soundSystem.hpp:
+src/gameCamera.hpp:
 src/particles.hpp:
 src/doors.hpp:

@@ -24,6 +24,5 @@ class Collectibles {
         void drawCollectibles();
         
         std::array<Collectible, Globals::collectibleCount> collectibleArr{};
-        std::array<Vector2, Globals::collectibleCount> collectiblePositions{};
 
 };

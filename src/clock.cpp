@@ -21,12 +21,9 @@ void Clock::UpdateClockLocalTime(){
 void Clock::UpdateClock(float deltaTime)
 {
     static float elapsed = 0.0f;
-
     elapsed += deltaTime;
-    if (elapsed < 1.0f)
-        return;
+    if (elapsed < 1.0f) return;
     elapsed -= 1.0f;
-
     second++;
 
     if (second >= 60){

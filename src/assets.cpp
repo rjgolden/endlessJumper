@@ -29,6 +29,7 @@ namespace Assets {
     Texture2D gameOverScreen{};
     Texture2D winScreen{};
     Shader hitShader{};
+    Shader chargeShader{};
 
 }
 
@@ -108,6 +109,7 @@ void Assets::LoadAssets() {
 
     // shaders
     hitShader = LoadShader(0, "src/hitFlash.fs");
+    chargeShader = LoadShader(0, "src/chargeUp.fs");
 
 }
 
@@ -161,6 +163,7 @@ void Assets::UnloadAssets(){
     if (gameOverScreen.id != 0) UnloadTexture(gameOverScreen);
     if (winScreen.id != 0) UnloadTexture(winScreen);
     if (hitShader.id != 0)  UnloadShader(hitShader);
+    if (chargeShader.id != 0)  UnloadShader(chargeShader);
 
 }
 

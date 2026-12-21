@@ -28,6 +28,7 @@ void Game::run(){ // main loop that runs every frame
 
 void Game::resetGame(){
     if(currentRun.player.resetGame){
+        currentRun.player.resetGame = false;
         //rng.gen.seed(rng.rd()); // random seed
         rng.gen.seed(seed); // set seed
         currentRun = Run{};
@@ -45,12 +46,13 @@ void Game::update(float deltaTime){
             break;
         }
         case(GameState::PLAYING): {
-            currentRun.stats.time += deltaTime;
-            currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
-            currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
-            currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
+
             clock.UpdateClock(deltaTime);
 
+            currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
+            currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
+
+            currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
             Vector2 playerScreenPos = GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera);
             if(playerScreenPos.y > Globals::screenHeight && currentRun.gameCamera.ascending && !currentRun.player.debugMovement) {
                     currentRun.player.resetGame = true;
@@ -65,10 +67,14 @@ void Game::update(float deltaTime){
             handleEnemyContact();
 
             cullPlayerBullets();
-            handleBulletHits(deltaTime);
+            handleBulletHits();
+            cullEnemyBullets();
+            handleEnemyBulletHits();
+
             handleAudio();
             std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
-            std::erase_if(currentRun.floor.enemies.enemyArr, [](const Enemy& e) { return e.currentState == enemyState::DEAD; });
+            std::erase_if(currentRun.floor.enemies.getEnemyBullets(), [](const Projectile& e) { return e.remove; });
+            std::erase_if(currentRun.floor.enemies.getEnemyArr(), [](const Enemy& e) { return e.currentState == enemyState::DEAD; });
 
             handleExtraControls(deltaTime);
             currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, endZone.y, deltaTime);
@@ -162,7 +168,7 @@ void Game::handleDoors(){
 }
 
 void Game::handleEnemyContact(){
-    for(Enemy& enemy : currentRun.floor.enemies.enemyArr){
+    for(Enemy& enemy : currentRun.floor.enemies.getEnemyArr()){
         if(enemy.currentState == enemyState::DEAD) continue;
         if(CheckCollisionCircleRec(enemy.position, enemy.radius, currentRun.player.getHitbox())){
             currentRun.player.takeDamage(1, enemy.position);
@@ -190,12 +196,11 @@ void Game::cullPlayerBullets(){
     }
 }
 
-void Game::handleBulletHits(float deltaTime){
-    for(Enemy& enemy : currentRun.floor.enemies.enemyArr){
+void Game::handleBulletHits(){
+    for(Enemy& enemy : currentRun.floor.enemies.getEnemyArr()){
         if(enemy.currentState == enemyState::DEAD) continue;
         for (Projectile& bullet : currentRun.player.getBullets()) {
             if (bullet.remove) continue;  
-            homingProjectile(bullet, enemy.position, deltaTime);
             if(CheckCollisionCircles(enemy.position, enemy.radius, {bullet.position.x - (Assets::bulletTexture.width/2), bullet.position.y}, bullet.radius)){
 
                 // Direction away from bullet
@@ -225,6 +230,38 @@ void Game::handleBulletHits(float deltaTime){
     }
 }
 
+void Game::cullEnemyBullets(){
+     // Remove bullets at window boundaries if in main section
+    for (Projectile& bullet : currentRun.floor.enemies.getEnemyBullets()) {
+        if (bullet.remove) continue;
+        Vector2 bulletScreenPos = GetWorldToScreen2D(bullet.position, currentRun.gameCamera.camera);
+        float bulletHeight = Assets::bulletTexture.height/2;
+        if (bullet.position.x - bullet.radius <= Globals::leftEdge ||
+            bullet.position.x - bullet.radius >= Globals::rightEdge ||
+            bullet.position.y - bulletHeight + bullet.radius <= Globals::ceilingHeight ||
+            bullet.position.y - bulletHeight + bullet.radius >= Globals::floorY ||
+            bulletScreenPos.y - bulletHeight + bullet.radius <= 0.0f ||
+            bulletScreenPos.y - bulletHeight + bullet.radius >= Globals::screenHeight){
+                bullet.remove = true; 
+                PlaySound(Assets::sounds[1]);
+            }
+    }
+    
+}
+
+void Game::handleEnemyBulletHits(){
+    for (Projectile& bullet : currentRun.floor.enemies.getEnemyBullets()) {
+        if (bullet.remove) continue;  
+        Rectangle player = {currentRun.player.position.x, currentRun.player.position.y, 32.0f, 32.0f};
+        if(CheckCollisionCircleRec({bullet.position.x - (Assets::bulletTexture.width/2), bullet.position.y - (Assets::bulletTexture.height/2)}, bullet.radius, player)){
+            bullet.remove = true; 
+            PlaySound(Assets::sounds[1]);
+            currentRun.player.takeDamage(1, bullet.position);
+        }
+    }
+
+}
+
 void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_F11)) Functions::toggleFullscreenWindow();
     if(IsKeyPressed(KEY_G)) currentRun.gameCamera.shakeCamera(deltaTime);
@@ -246,6 +283,7 @@ void Game::handleExtraControls(float deltaTime){
 void Game::handleAudio(){
     //UpdateMusicStream(Assets::musicTracks[0]);
     if(currentRun.player.firedThisFrame) PlaySound(Assets::sounds[0]);
+    for(Enemy& enemy : currentRun.floor.enemies.getEnemyArr()) if(enemy.firedThisFrame) PlaySound(Assets::sounds[0]);
 }
 
 void Game::drawBackground(){
@@ -294,6 +332,7 @@ void Game::draw(){
                 currentRun.floor.doors.drawDoors();
                 currentRun.floor.collectibles.drawCollectibles();
                 currentRun.floor.enemies.drawEnemies();
+                currentRun.floor.enemies.drawEnemyBullets();
                 currentRun.floor.particles.drawParticles();
                 currentRun.player.drawPlayer();
                 currentRun.player.drawBullets();
@@ -361,7 +400,7 @@ void Game::drawUI(){
             break;
         }
         case(GameState::DEAD): {
-            DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, RED);
+            DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
             break;
         }
         case(GameState::WIN): {
