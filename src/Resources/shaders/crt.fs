@@ -17,7 +17,7 @@ out vec4 finalColor;
 const float CURVATURE = 0.1;        // 0.0 = flat, 0.15 = curved tube
 const float SCANLINE_WEIGHT = 0.20;  // 0.0 to 1.0 (scanline darkness)
 const float BLEED_WEIGHT = 0.5;     // 0.0 to 1.0 (horizontal RGB softness)
-const float VIGNETTE_STRENGTH = 0.25;
+const float VIGNETTE_STRENGTH = 0.15;
 
 vec2 curveUV(vec2 uv) {
     uv = uv * 2.0 - 1.0;

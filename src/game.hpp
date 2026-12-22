@@ -59,5 +59,6 @@ class Game {
         GameState state{GameState::TITLE};
 
         float crtShaderResolution[2] = {};
+        bool crtActive{};
  
 };

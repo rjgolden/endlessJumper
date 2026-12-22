@@ -48,10 +48,8 @@ void Game::update(float deltaTime){
         case(GameState::PLAYING): {
 
             clock.UpdateClock(deltaTime);
-
             currentRun.floor.particles.updateParticles(currentRun.floor.platforms, deltaTime);  
             currentRun.floor.enemies.update(currentRun.player.position, deltaTime);
-
             currentRun.player.update(currentRun.floor.platforms.platformArr, deltaTime);
             Vector2 playerScreenPos = GetWorldToScreen2D(currentRun.player.position, currentRun.gameCamera.camera);
             if(playerScreenPos.y > Globals::screenHeight && currentRun.gameCamera.ascending && !currentRun.player.debugMovement) {
@@ -72,9 +70,9 @@ void Game::update(float deltaTime){
             handleEnemyBulletHits();
 
             handleAudio();
-            std::erase_if(currentRun.player.getBullets(), [](const Projectile& b) { return b.remove; });
-            std::erase_if(currentRun.floor.enemies.getEnemyBullets(), [](const Projectile& e) { return e.remove; });
-            std::erase_if(currentRun.floor.enemies.getEnemyArr(), [](const Enemy& e) { return e.currentState == enemyState::DEAD; });
+            std::erase_if(currentRun.player.getBullets(), [](const Projectile& bullet) { return bullet.remove; });
+            std::erase_if(currentRun.floor.enemies.getEnemyBullets(), [](const Projectile& bullet) { return bullet.remove; });
+            std::erase_if(currentRun.floor.enemies.getEnemyArr(), [](const Enemy& enemy) { return enemy.currentState == enemyState::DEAD; });
 
             handleExtraControls(deltaTime);
             currentRun.gameCamera.follow(currentRun.player.position, currentRun.player.velocity.y, currentRun.player.debugMovement, currentRun.player.inDoorArea, endZone.y, deltaTime);
@@ -269,6 +267,7 @@ void Game::handleExtraControls(float deltaTime){
     if(IsKeyPressed(KEY_F)) currentRun.floor = generateFloor(rng);
     if(IsKeyPressed(KEY_P)) state = GameState::PAUSED;
     if(IsKeyPressed(KEY_L)) currentRun.player.takeDamage(1, {1.0f, 0.0f});
+    if(IsKeyPressed(KEY_C)) crtActive = !crtActive;
     if(IsKeyPressed(KEY_M)) {
         currentRun.player.debugMovement = !currentRun.player.debugMovement; 
         currentRun.floor.enemies.debug = !currentRun.floor.enemies.debug;
@@ -372,17 +371,28 @@ void Game::draw(){
             crtShaderResolution[1] = static_cast<float>(Assets::target.texture.height) * scale;
             SetShaderValue(Assets::crtShader, Assets::crtShaderLoc, crtShaderResolution, SHADER_UNIFORM_VEC2);
             lastScale = scale;
+        }  
+        if(crtActive) {
+            BeginShaderMode(Assets::crtShader);
+                // final draw to screen
+                DrawTexturePro (
+                    Assets::target.texture,
+                    { 0.0f, 0.0f, static_cast<float>(Assets::target.texture.width), -static_cast<float>(Assets::target.texture.height) },
+                    { offsetX, offsetY, static_cast<float>(Globals::screenWidth) * scale, static_cast<float>(Globals::screenHeight) * scale },
+                    { 0.0f, 0.0f },
+                    0.0f,
+                    WHITE );
+            EndShaderMode();  
         }
-        BeginShaderMode(Assets::crtShader);
-            // final draw to screen
+        else {
             DrawTexturePro (
-                Assets::target.texture,
-                { 0.0f, 0.0f, static_cast<float>(Assets::target.texture.width), -static_cast<float>(Assets::target.texture.height) },
-                { offsetX, offsetY, static_cast<float>(Globals::screenWidth) * scale, static_cast<float>(Globals::screenHeight) * scale },
-                { 0.0f, 0.0f },
-                0.0f,
-                WHITE );
-        EndShaderMode();  
+                    Assets::target.texture,
+                    { 0.0f, 0.0f, static_cast<float>(Assets::target.texture.width), -static_cast<float>(Assets::target.texture.height) },
+                    { offsetX, offsetY, static_cast<float>(Globals::screenWidth) * scale, static_cast<float>(Globals::screenHeight) * scale },
+                    { 0.0f, 0.0f },
+                    0.0f,
+                    WHITE );
+        }
         drawUI();
         
     // }
@@ -406,6 +416,7 @@ void Game::drawUI(){
             clock.DrawClock(Vector2{250, 20}, 20, scale, WHITE);
             DrawText(TextFormat("FPS: %d", GetFPS()), 540*scale, 20*scale, 20*scale, YELLOW);
             DrawText("M: Debug Mode", 240*scale, 300*scale, 20*scale, currentRun.player.debugMovement ? GREEN : RED);
+            DrawText("C: Toggle CRT", 240*scale, 320*scale, 20*scale, crtActive ? GREEN : RED);
             if(state == GameState::PAUSED) DrawTextureEx(Assets::pauseScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
             break;
         }
