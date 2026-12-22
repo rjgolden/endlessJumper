@@ -1,2 +1,4 @@
-# Endless Jumper made in raylib and C++
+# Roguelike platform jumper made in C++ with Raylib
+
+Current gamedev project. No vibe coding
 
