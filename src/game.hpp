@@ -57,5 +57,7 @@ class Game {
         float offsetY{};
 
         GameState state{GameState::TITLE};
+
+        float crtShaderResolution[2] = {};
  
 };

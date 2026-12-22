@@ -364,19 +364,27 @@ void Game::draw(){
         scale = std::max(1.0f, std::min(static_cast<float>(GetRenderWidth())  / static_cast<float>(Globals::screenWidth),
                                         static_cast<float>(GetRenderHeight()) / static_cast<float>(Globals::screenHeight)));      
                                             
-        offsetX = (static_cast<float>(GetRenderWidth()) - static_cast<float>(Globals::screenWidth) * scale) / 2.0f;
-        offsetY = (static_cast<float>(GetRenderHeight()) - static_cast<float>(Globals::screenHeight) * scale) / 2.0f;
-    
-        // final draw to screen
-        DrawTexturePro (
-            Assets::target.texture,
-            { 0.0f, 0.0f, static_cast<float>(Assets::target.texture.width), -static_cast<float>(Assets::target.texture.height) },
-            { offsetX, offsetY, static_cast<float>(Globals::screenWidth) * scale, static_cast<float>(Globals::screenHeight) * scale },
-            { 0.0f, 0.0f },
-            0.0f,
-            WHITE );
-            
+        static float lastScale = -1.0f;
+        if (scale != lastScale) {
+            offsetX = (static_cast<float>(GetRenderWidth()) - static_cast<float>(Globals::screenWidth) * scale) / 2.0f;
+            offsetY = (static_cast<float>(GetRenderHeight()) - static_cast<float>(Globals::screenHeight) * scale) / 2.0f;
+            crtShaderResolution[0] = static_cast<float>(Assets::target.texture.width) * scale;
+            crtShaderResolution[1] = static_cast<float>(Assets::target.texture.height) * scale;
+            SetShaderValue(Assets::crtShader, Assets::crtShaderLoc, crtShaderResolution, SHADER_UNIFORM_VEC2);
+            lastScale = scale;
+        }
+        BeginShaderMode(Assets::crtShader);
+            // final draw to screen
+            DrawTexturePro (
+                Assets::target.texture,
+                { 0.0f, 0.0f, static_cast<float>(Assets::target.texture.width), -static_cast<float>(Assets::target.texture.height) },
+                { offsetX, offsetY, static_cast<float>(Globals::screenWidth) * scale, static_cast<float>(Globals::screenHeight) * scale },
+                { 0.0f, 0.0f },
+                0.0f,
+                WHITE );
+        EndShaderMode();  
         drawUI();
+        
     // }
     EndDrawing();
 }
@@ -384,7 +392,9 @@ void Game::draw(){
 void Game::drawUI(){
     switch(state){
         case(GameState::TITLE): {
+                BeginShaderMode(Assets::crtShader);
                 DrawTextureEx(Assets::startScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
+                EndShaderMode();
                 break;
             }
         case GameState::PAUSED:
@@ -400,11 +410,15 @@ void Game::drawUI(){
             break;
         }
         case(GameState::DEAD): {
+            BeginShaderMode(Assets::crtShader);
             DrawTextureEx(Assets::gameOverScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
+            EndShaderMode();
             break;
         }
         case(GameState::WIN): {
+            BeginShaderMode(Assets::crtShader);
             DrawTextureEx(Assets::winScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
+            EndShaderMode();
             break;
         }
     }

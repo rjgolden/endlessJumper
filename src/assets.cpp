@@ -30,6 +30,8 @@ namespace Assets {
     Texture2D winScreen{};
     Shader hitShader{};
     Shader chargeShader{};
+    Shader crtShader{};
+    int crtShaderLoc{};
 
 }
 
@@ -94,7 +96,8 @@ void Assets::LoadAssets() {
     lightMap = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
     target = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
     SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
-    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT); 
+    SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
+    SetTextureWrap(target.texture, TEXTURE_FILTER_POINT);
 
     // misc. textures
     bulletTexture = LoadTexture("src/resources/bullet.png");
@@ -108,8 +111,12 @@ void Assets::LoadAssets() {
     winScreen = LoadTexture("src/resources/winScreen.png");
 
     // shaders
-    hitShader = LoadShader(0, "src/hitFlash.fs");
-    chargeShader = LoadShader(0, "src/chargeUp.fs");
+    hitShader = LoadShader(0, "src/resources/shaders/hitFlash.fs");
+    chargeShader = LoadShader(0, "src/resources/shaders/chargeUp.fs");
+
+    // crt
+    crtShader = LoadShader(0, "src/resources/shaders/crt.fs");
+    crtShaderLoc = GetShaderLocation(crtShader, "resolution");
 
 }
 
@@ -164,6 +171,7 @@ void Assets::UnloadAssets(){
     if (winScreen.id != 0) UnloadTexture(winScreen);
     if (hitShader.id != 0)  UnloadShader(hitShader);
     if (chargeShader.id != 0)  UnloadShader(chargeShader);
+    if (crtShader.id != 0)  UnloadShader(crtShader);
 
 }
 

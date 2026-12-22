@@ -40,4 +40,7 @@ namespace Assets {
     extern Texture2D winScreen;
     extern Shader hitShader;
     extern Shader chargeShader;
+    extern Shader crtShader;
+    extern int crtShaderLoc;
+
 }
