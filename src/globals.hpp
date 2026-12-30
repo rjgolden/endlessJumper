@@ -8,7 +8,7 @@ namespace Globals {
     inline constexpr int halfScreenHeight{180};
 
     // game stuff
-    inline constexpr int screensPerFloor{5};
+    inline constexpr int screensPerFloor{10};
     inline constexpr int referenceFPS{60};
     inline constexpr int floorHeight{20};
     inline constexpr int floorY{screenHeight - floorHeight};
@@ -20,9 +20,9 @@ namespace Globals {
 
     // entity counts
     inline constexpr int collectibleCount{5};
-    inline constexpr int flyerCount{10};
+    inline constexpr int flyerCount{5};
     inline constexpr int walkerCount{10};
-    inline constexpr int shooterCount{10};
+    inline constexpr int shooterCount{5};
     inline constexpr int enemyCount{flyerCount+walkerCount+shooterCount};
 
     // player

@@ -11,8 +11,8 @@
 #include "projectile.hpp"
 
 Game::Game(){
-    //rng.gen.seed(rng.rd()); // random seed
-    rng.gen.seed(seed); // set seed
+    rng.gen.seed(rng.rd()); // random seed
+    //rng.gen.seed(seed); // set seed
     currentRun.floor = generateFloor(rng);
 }
 
@@ -402,10 +402,10 @@ void Game::draw(){
 void Game::drawUI(){
     switch(state){
         case(GameState::TITLE): {
-                BeginShaderMode(Assets::crtShader);
-                DrawTextureEx(Assets::startScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
-                EndShaderMode();
-                break;
+            BeginShaderMode(Assets::crtShader);
+            DrawTextureEx(Assets::startScreen, {0.0f, 0.0f}, 0.0f, scale, WHITE);
+            EndShaderMode();
+            break;
             }
         case GameState::PAUSED:
         case(GameState::PLAYING): {

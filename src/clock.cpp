@@ -7,7 +7,6 @@ Clock::~Clock() {}
 void Clock::UpdateClockLocalTime(){
     time_t rawtime;
     struct tm *timeinfo;
-
     time(&rawtime);
     timeinfo = localtime(&rawtime);
 
@@ -18,24 +17,18 @@ void Clock::UpdateClockLocalTime(){
 } 
 
 
-void Clock::UpdateClock(float deltaTime)
-{
+void Clock::UpdateClock(float deltaTime){
     static float elapsed = 0.0f;
     elapsed += deltaTime;
     if (elapsed < 1.0f) return;
     elapsed -= 1.0f;
     second++;
-
     if (second >= 60){
         second = 0;
         minute++;
-
         if (minute >= 60){
             minute = 0;
             hour++;
-
-            if (hour >= 24)
-                hour = 0;
         }
     }
 }

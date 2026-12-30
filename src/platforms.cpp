@@ -38,7 +38,7 @@ Rectangle Platforms::generatePlatform(const Rectangle& previous, Rng& rng) {
 }
 
 void Platforms::drawPlatforms(){
-    for (auto& platform : platformArr) {
+    for (Platform& platform : platformArr) {
         //if(platform.falsePlatform) platformColor = WHITE;
         DrawRectangleLinesEx(platform.rect, 2.0f, platform.onPlatform ? RED : GRAY);
     }

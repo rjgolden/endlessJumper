@@ -8,46 +8,62 @@ Enemies::Enemies(){}
 Enemies::~Enemies(){}
 
 void Enemies::generateEnemies(const std::vector<Platform>& platforms, Rng& rng) {
-
-    // flyers
-    for(int i{}; i<Globals::flyerCount; i++){
-        float x = rng.range(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);
-        float y = rng.range(Globals::ceilingHeight, Globals::halfScreenHeight);
-        Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
-        Enemy flyer = {x, y, healthBar, enemyType::FLYER, 0.0f, 0.0f, enemyState::IDLE};
-        enemyArr.push_back(flyer);
-        enemyArr.back().animator.play(Assets::enemyFlyerAnimations[0]);
+    float backgroundY = Globals::ceilingHeight;
+    for(int i{0}; i<Globals::screensPerFloor; i++){
+        bool flyerChance = rng.chance(.6f);
+        bool shooterChance = rng.chance(.4f);
+        bool walkerChance = rng.chance(1.0f);
+        if(flyerChance) generateFlyer(rng, static_cast<int>(backgroundY));
+        if(shooterChance) generateShooter(platforms, rng, static_cast<int>(backgroundY));
+        if(walkerChance) generateWalker(platforms, rng, static_cast<int>(backgroundY));
+        backgroundY += Globals::screenHeight;
     }
+    TraceLog(LOG_INFO, TextFormat("Enemy count: %d", static_cast<int>(enemyArr.size())));
+}
 
-    // walkers
-    for(int i{}; i<Globals::walkerCount; i++){
-        int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
-        Platform spawnPlatform = platforms[randomPlatformIndex];
-        //Platform spawnPlatform = platforms[0]; // First for testing
-        float platformLeftEdge = spawnPlatform.rect.x;
-        float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
-        float x = rng.range(platformLeftEdge, platformRightEdge);
-        float y = spawnPlatform.rect.y;
-        Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
-        Enemy walker = {x, y-16.0f, healthBar, enemyType::WALKER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
-        enemyArr.push_back(walker);
-        enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
-    }
+void Enemies::generateFlyer(Rng& rng, int currentBackgroundY){
+    float x = rng.range(Globals::leftEdge + 32.0f, Globals::rightEdge - 32.0f);
+    float y = rng.range(currentBackgroundY, currentBackgroundY+Globals::screenHeight);
+    Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
+    Enemy flyer = {x, y, healthBar, enemyType::FLYER, 0.0f, 0.0f, enemyState::IDLE};
+    enemyArr.push_back(flyer);
+    enemyArr.back().animator.play(Assets::enemyFlyerAnimations[0]);
+}
 
-    // shooters
-    for(int i{}; i<Globals::shooterCount; i++){
-        int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
-        Platform spawnPlatform = platforms[randomPlatformIndex];
-        //Platform spawnPlatform = platforms[0]; // First for testing
-        float platformLeftEdge = spawnPlatform.rect.x;
-        float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
-        float x = rng.range(platformLeftEdge, platformRightEdge);
-        float y = spawnPlatform.rect.y;
-        Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
-        Enemy shooter = {x, y-16.0f, healthBar, enemyType::SHOOTER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
-        enemyArr.push_back(shooter);
-        enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
+void Enemies::generateWalker(const std::vector<Platform>& platforms, Rng& rng, int currentBackgroundY){
+    int randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
+    Platform spawnPlatform = platforms[randomPlatformIndex];
+    while(spawnPlatform.rect.y < currentBackgroundY || spawnPlatform.rect.y > currentBackgroundY+Globals:: screenHeight){
+        randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
+        spawnPlatform = platforms[randomPlatformIndex];
     }
+    //Platform spawnPlatform = platforms[0]; // First for testing
+    float platformLeftEdge = spawnPlatform.rect.x;
+    float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
+    float x = rng.range(platformLeftEdge, platformRightEdge);
+    float y = spawnPlatform.rect.y;
+    Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
+    Enemy walker = {x, y-16.0f, healthBar, enemyType::WALKER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
+    enemyArr.push_back(walker);
+    enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
+}
+
+void Enemies::generateShooter(const std::vector<Platform>& platforms, Rng& rng, int currentBackgroundY){
+    int randomPlatformIndex = rng.range((static_cast<int>(platforms.size()/2)), static_cast<int>(platforms.size()-1));
+    Platform spawnPlatform = platforms[randomPlatformIndex];
+    while(spawnPlatform.rect.y < currentBackgroundY || spawnPlatform.rect.y > currentBackgroundY+Globals:: screenHeight){
+        randomPlatformIndex = rng.range(0, static_cast<int>(platforms.size()-1));
+        spawnPlatform = platforms[randomPlatformIndex];
+    }
+    //Platform spawnPlatform = platforms[0]; // First for testing
+    float platformLeftEdge = spawnPlatform.rect.x;
+    float platformRightEdge = spawnPlatform.rect.x + spawnPlatform.rect.width;
+    float x = rng.range(platformLeftEdge, platformRightEdge);
+    float y = spawnPlatform.rect.y;
+    Rectangle healthBar = {x-16.0f, y-32.0f, 32.0f, 10.0f};
+    Enemy shooter = {x, y-16.0f, healthBar, enemyType::SHOOTER, platformLeftEdge, platformRightEdge, enemyState::WALK_RIGHT, y};
+    enemyArr.push_back(shooter);
+    enemyArr.back().animator.play(Assets::enemyWalkerAnimations[1]);
 }
 
 void Enemies::update(Vector2 &playerPosition, float deltaTime){

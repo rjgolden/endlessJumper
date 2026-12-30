@@ -51,7 +51,7 @@ class Game {
 
         Clock clock;
 
-        Rectangle endZone{0, -640.0f, Globals::screenWidth, 64.0f};
+        Rectangle endZone{0, Globals::ceilingHeight, Globals::screenWidth, 64.0f};
         float scale{1.0f};
         float offsetX{};
         float offsetY{};

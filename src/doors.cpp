@@ -9,19 +9,17 @@ void Doors::generateDoors() {
     doorArr[0].hitbox = {
         Globals::leftEdge - 16.0f,  // x
         Globals::floorY - 64.0f,  // y
-        17.0f,  // w
-        64.0f                                 // h
+        17.0f,  // w + 1px so collision is detectable (not flush with wall)
+        64.0f   // h
     };
-
     doorArr[0].color = RED;
 
     doorArr[1].hitbox = {
         Globals::rightEdge - 16.0f - Globals::screenWidth,  // x
         Globals::floorY - 64.0f,  // y
         17.0f,  // w
-        64.0f                                 // h
+        64.0f   // h
     };
-
     doorArr[1].color = RED;
 
 }

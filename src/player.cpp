@@ -238,9 +238,9 @@ void Player::checkCollisions(std::vector<Platform>& platforms) {
     // PLATFORM COLLISION //
     // ================== //
 
-    for (Platform& platform : platforms)
-    {
+    for (Platform& platform : platforms) {
 
+        if(platform.falsePlatform) printf("false platform at y=%f\n", platform.rect.y);
         if(platform.falsePlatform) continue;
         if(movingDown) continue;
 
@@ -248,12 +248,12 @@ void Player::checkCollisions(std::vector<Platform>& platforms) {
         float previousBottom = previousY + halfHeight;
         float platformTop = platform.rect.y;
 
+        static float landingTolerance = 0.1f;
         bool horizontalCollision = (position.x + halfWidth > platform.rect.x) && (position.x - halfWidth < platform.rect.x + platform.rect.width);
-        bool crossedPlatform = (previousBottom <= platformTop) && (playerBottom >= platformTop);
+        bool crossedPlatform = (previousBottom <= platformTop + landingTolerance) && (playerBottom >= platformTop);
         bool falling = velocity.y > 0.0f;
 
-        if (horizontalCollision && crossedPlatform && falling)
-        {
+        if (horizontalCollision && crossedPlatform && falling){
             position.y = platformTop - halfHeight;
             velocity.y = 0.0f;
 

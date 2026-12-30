@@ -58,6 +58,9 @@ class Enemies {
         std::vector<Projectile> enemyBullets{};
         void shootEnemyBullets(Vector2 &target, Enemy &enemy, float deltaTime);
         void updateEnemyBulletPositions(float deltaTime);
+        void generateFlyer(Rng& rng, int currentBackgroundY);
+        void generateWalker(const std::vector<Platform>& platforms, Rng& rng, int currentBackgroundY);
+        void generateShooter(const std::vector<Platform>& platforms, Rng& rng, int currentBackgroundY);
         void updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime);
         void updateWalker(Enemy &enemy, float deltaTime);
         void udpateShooter(Vector2 &playerPosition, Enemy &enemy, float deltaTime);
