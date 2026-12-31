@@ -7,7 +7,7 @@ Floor generateFloor(Rng& rng) {
     floor.platforms.generatePlatforms(rng);
     floor.hazards.generateHazards(floor.platforms.platformArr, rng);
     floor.doors.generateDoors();
-    //floor.enemies.generateEnemies(floor.platforms.platformArr, rng);
+    floor.enemies.generateEnemies(floor.platforms.platformArr, rng);
     floor.collectibles.generateCollectibles(floor.platforms.platformArr, rng);
     floor.particles.clearParticles();
     return floor;

@@ -14,7 +14,8 @@ namespace Assets {
     void UnloadAudio();
 
     extern SoundSystem soundSystem;
-    extern std::array<Sound, 3> sounds;
+    inline const size_t soundCount{5};
+    extern std::array<Sound, soundCount> sounds;
     extern std::array<Music, 1> musicTracks;
 
     extern std::array<Texture2D, playerAnimationCount> playerTextures;
@@ -33,6 +34,7 @@ namespace Assets {
     extern RenderTexture2D lightMap;
     extern RenderTexture2D target;
     extern Texture2D bulletTexture;
+    extern Texture2D enemyBulletTexture;
     extern Texture2D background1;
     extern Texture2D background2;
     extern Texture2D shopBackground;

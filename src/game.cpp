@@ -109,11 +109,13 @@ void Game::update(float deltaTime){
 }
 
 void Game::handlePickups(){
+    
     for(Collectible& collectible : currentRun.floor.collectibles.collectibleArr){
         if(collectible.collected) continue;
         bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, currentRun.player.getHitbox()); 
         if(check){
             //TraceLog(LOG_INFO, "Collected!");
+            PlaySound(Assets::sounds[4]);
             currentRun.stats.gold += 10;
             collectible.collected = true;
         }
@@ -124,6 +126,7 @@ void Game::handlePickups(){
         bool check = CheckCollisionCircleRec(particle.position, particle.radius*particle.scale, currentRun.player.getHitbox());
         if(check) {
             //TraceLog(LOG_INFO, "Gold Collected!");
+            PlaySound(Assets::sounds[3]);
             particle.life = 0.0f;
             currentRun.stats.gold += 2 * particle.scale;
         }

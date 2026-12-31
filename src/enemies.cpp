@@ -233,7 +233,7 @@ void Enemies::updateEnemyBulletPositions(float deltaTime){
             //bullet.velocity.y += bullet.gravity * deltaTime;
             bullet.position.x += bullet.velocity.x * deltaTime;
             bullet.position.y += bullet.velocity.y * deltaTime;
-            bullet.rotation += 720.0f * deltaTime;          
+            bullet.rotation += 90.0f * deltaTime;          
         }
 }
 
@@ -332,7 +332,7 @@ void Enemies::drawEnemyBullets(){
     for (Projectile& bullet : enemyBullets) {
         //DrawTextureEx(bulletTexture, {bullet.position.x - 8.0f, bullet.position.y}, bullet.rotation, 1.0f, WHITE);
         const float bulletTextureWH = 16.0f;
-        DrawTexturePro(Assets::bulletTexture, {0.0f, 0.0f, bulletTextureWH, bulletTextureWH},
+        DrawTexturePro(Assets::enemyBulletTexture, {0.0f, 0.0f, bulletTextureWH, bulletTextureWH},
             {bullet.position.x - (bulletTextureWH*0.5f), bullet.position.y, bulletTextureWH, bulletTextureWH},
             {bulletTextureWH*0.5f, bulletTextureWH*0.5f},   // center of the sprite
             bullet.rotation,

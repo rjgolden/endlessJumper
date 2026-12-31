@@ -4,7 +4,7 @@
 namespace Assets {
 
     SoundSystem soundSystem{};
-    std::array<Sound, 3> sounds{};
+    std::array<Sound, soundCount> sounds{};
     std::array<Music, 1> musicTracks{};
 
     std::array<Texture2D, playerAnimationCount> playerTextures{};
@@ -23,6 +23,7 @@ namespace Assets {
     RenderTexture2D target{};
     RenderTexture2D lightMap{};
     Texture2D bulletTexture{};
+    Texture2D enemyBulletTexture{};
     Texture2D wallTile{};
     Texture2D shopBackground{};
     Texture2D background1{};
@@ -116,6 +117,7 @@ void Assets::LoadAssets() {
 
     // misc. textures
     bulletTexture = LoadTexture("src/resources/bullet.png");
+    enemyBulletTexture = LoadTexture("src/resources/enemyBullet.png");
     background1 = LoadTexture("src/resources/bg1.png");
     background2 = LoadTexture("src/resources/bg2.png");
     shopBackground = LoadTexture("src/resources/shopBackground.png");
@@ -137,13 +139,15 @@ void Assets::LoadAssets() {
 
 void Assets::LoadAudio(){
     AttachAudioMixedProcessor(soundSystem.ProcessAudio);
-    constexpr std::array<const char*, 3> soundPaths = {{
+    constexpr std::array<const char*, soundCount> soundPaths = {{
         "src/resources/sounds/bulletThrow.wav",
         "src/resources/sounds/bulletBreak.wav",
-        "src/resources/sounds/deathPoof.wav"
+        "src/resources/sounds/deathPoof.wav",
+        "src/resources/sounds/goldPickupSound.wav",
+        "src/resources/sounds/coin.wav"
     }};
 
-    for (std::size_t i = 0; i < 3; i++) {
+    for (std::size_t i = 0; i < soundCount; i++) {
         sounds[i] = LoadSound(soundPaths[i]);
     }
 
@@ -182,6 +186,7 @@ void Assets::UnloadAssets(){
     if (background2.id != 0) UnloadTexture(background2);
     if (background1.id != 0) UnloadTexture(background1);
     if (bulletTexture.id != 0) UnloadTexture(bulletTexture);
+    if (enemyBulletTexture.id != 0) UnloadTexture(enemyBulletTexture);
     if (target.id != 0) UnloadRenderTexture(target);
     if (lightMap.id != 0) UnloadRenderTexture(lightMap);
     if (startScreen.id != 0) UnloadTexture(startScreen);
