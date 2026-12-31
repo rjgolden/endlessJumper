@@ -41,7 +41,7 @@ void Animator::update(float deltaTime) {
     }
 }
 
-void Animator::draw(Vector2 position, float rotation) {
+void Animator::draw(Vector2 position, Color tint, float rotation) {
     if (!currentClip || !currentClip->texture) return;
     const AnimationClip& clip = *currentClip;
     if (clip.frameCount <= 0 || clip.texture->id == 0) return;
@@ -51,5 +51,5 @@ void Animator::draw(Vector2 position, float rotation) {
 
     Rectangle source = {currentFrame*frameWidth, 0.0f,frameWidth,  frameHeight};
     Rectangle destination = {position.x, position.y, frameWidth, frameHeight};
-    DrawTexturePro(*clip.texture, source, destination, {0.0f, 0.0f}, rotation, WHITE);
+    DrawTexturePro(*clip.texture, source, destination, {0.0f, 0.0f}, rotation, tint);
 }

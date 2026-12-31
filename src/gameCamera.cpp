@@ -30,10 +30,10 @@ void GameCamera::follow(Vector2 playerPosition, float playerVelocityY,  bool deb
     
     // Follow target or player 
     if(debugMovement){
-        camera.target.x += (playerPosition.x-camera.target.x);
-        camera.target.y += (playerPosition.y-camera.target.y);
+        camera.target.x += std::round((playerPosition.x-camera.target.x));
+        camera.target.y += std::round((playerPosition.y-camera.target.y));
     }
-    else if(!inDoorArea)  camera.target.y += ((targetY+128.0f) - camera.target.y) * (followSpeed * deltaTime);
+    else if(!inDoorArea)  camera.target.y += std::round(((targetY+128.0f) - camera.target.y) * (followSpeed * deltaTime));
 }
 
 void GameCamera::shakeCamera(float deltaTime) {

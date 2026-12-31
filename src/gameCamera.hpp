@@ -14,7 +14,7 @@ class GameCamera {
         void resetCamera();
 
         bool ascending{true};
-        float biggestY{Globals::startingPosition.y};
+        float biggestY{static_cast<int>(Globals::startingPosition.y)};
 
     private:
 

@@ -109,7 +109,7 @@ void Game::update(float deltaTime){
 }
 
 void Game::handlePickups(){
-    
+
     for(Collectible& collectible : currentRun.floor.collectibles.collectibleArr){
         if(collectible.collected) continue;
         bool check = CheckCollisionCircleRec(collectible.position, collectible.radius, currentRun.player.getHitbox()); 
@@ -240,7 +240,7 @@ void Game::handleBulletHits(){
                 
                 // Remove bullet 
                 enemy.currentHealth -= bullet.damage;
-                enemy.hitFlash = 1.0f;
+                enemy.hitFlash = 0.2f;
                 bullet.remove = true; 
                 PlaySound(Assets::sounds[1]); 
             }

@@ -69,8 +69,7 @@ void Enemies::generateShooter(const std::vector<Platform>& platforms, Rng& rng, 
 void Enemies::update(Vector2 &playerPosition, float deltaTime){
     for (size_t i{0}; i < enemyArr.size(); i++) {
 
-        enemyArr[i].hitFlash -= deltaTime * 8.0f;
-        if (enemyArr[i].hitFlash < 0.0f) enemyArr[i].hitFlash = 0.0f;
+        if (enemyArr[i].hitFlash > 0.0f) enemyArr[i].hitFlash -= deltaTime;
 
         if(enemyArr[i].currentState == enemyState::DYING || enemyArr[i].currentState == enemyState::DEAD) {
             continue;
@@ -230,7 +229,6 @@ void Enemies::shootEnemyBullets(Vector2 &target, Enemy &enemy, float deltaTime){
 void Enemies::updateEnemyBulletPositions(float deltaTime){
     for (Projectile& bullet : enemyBullets) {
             if(bullet.remove) continue;
-            //bullet.velocity.y += bullet.gravity * deltaTime;
             bullet.position.x += bullet.velocity.x * deltaTime;
             bullet.position.y += bullet.velocity.y * deltaTime;
             bullet.rotation += 90.0f * deltaTime;          
@@ -284,36 +282,12 @@ void Enemies::drawEnemies(){
             }
         }  
 
-        // temporary - super ugly and wrong way to get shaders into enemy type
-        BeginShaderMode(Assets::hitShader);
-        SetShaderValue(
-            Assets::hitShader,
-            GetShaderLocation(Assets::hitShader, "flashAmount"),
-            &enemy.hitFlash,
-            SHADER_UNIFORM_FLOAT
-        );
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
-            float frameWidth = clip.texture->width / clip.frameCount;
-            float frameHeight = clip.texture->height;
-            enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
-        }
-        EndShaderMode();
-
-        BeginShaderMode(Assets::chargeShader);
-        if(enemy.shootTimer <= 0.4f){
-            SetShaderValue(
-                Assets::chargeShader,
-                GetShaderLocation(Assets::chargeShader, "flashAmount"),
-                &enemy.shootTimer,
-                SHADER_UNIFORM_FLOAT
-            );
-            if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
                 float frameWidth = clip.texture->width / clip.frameCount;
                 float frameHeight = clip.texture->height;
-                enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
-            }
+                if(enemy.hitFlash > 0.0f) enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)}, RED);
+                else enemy.animator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
         }
-        EndShaderMode();
 
         // debug stuff
         if(debug){
