@@ -15,7 +15,9 @@ class Animator {
        
         void play(AnimationClip& clip);
         void update(float deltaTime);
+        void playOnce(AnimationClip& clip);
         void draw(Vector2 position, float rotation = 0.0f);
+        bool isPlaying(const AnimationClip& clip) const { return currentClip == &clip && !finished; }
         bool isFinished() { return finished; }
 
     private:

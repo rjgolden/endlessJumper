@@ -2,7 +2,17 @@
 #include "animator.hpp"
 
 void Animator::play(AnimationClip& clip) {
-    if (currentClip == &clip) return;
+    if(currentClip == &clip) return;
+    currentClip = &clip;
+    currentFrame = 0;
+    runningTime = 0.0f;
+    finished = false;
+}
+
+void Animator::playOnce(AnimationClip& clip) {
+    TraceLog(LOG_INFO, "playOnce: loop=%d random=%d frames=%d fps=%.1f texture=%u",
+         clip.loop, clip.random, clip.frameCount, (float)clip.fps,
+         clip.texture ? clip.texture->id : 0);
     currentClip = &clip;
     currentFrame = 0;
     runningTime = 0.0f;

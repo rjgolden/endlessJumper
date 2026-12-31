@@ -63,6 +63,7 @@ void Game::update(float deltaTime){
             handlePickups();
             handleDoors();
             handleEnemyContact();
+            handleSpikeContact();
 
             cullPlayerBullets();
             handleBulletHits();
@@ -174,6 +175,16 @@ void Game::handleEnemyContact(){
     }
 }
 
+void Game::handleSpikeContact(){
+    for(const Spike& spike : currentRun.floor.hazards.spikeArr){
+        Vector2 spikePosition = {spike.rect.x + 8.0f, spike.rect.y};
+        if(CheckCollisionCircleRec(spikePosition, spike.hitboxRadius, currentRun.player.getHitbox())){
+            currentRun.player.takeDamage(10, spikePosition);
+        }
+    }
+
+}
+
 void Game::cullPlayerBullets(){
      // Remove bullets at window boundaries if in main section
     if(!currentRun.player.inDoorArea) {
@@ -196,6 +207,19 @@ void Game::cullPlayerBullets(){
 
 void Game::handleBulletHits(){
     for(Enemy& enemy : currentRun.floor.enemies.getEnemyArr()){
+        
+        // death animation stuff
+        if (enemy.currentState == enemyState::DYING) {
+            if (!enemy.deathPoofAnimator.isPlaying(Assets::deathPoofAnimations[0]))
+                enemy.currentState = enemyState::DEAD;      // poof finished, safe to remove
+        }
+        else if (enemy.currentState != enemyState::DEAD && enemy.currentHealth <= 0.0f) {
+            enemy.deathPoofAnimator.playOnce(Assets::deathPoofAnimations[0]);
+            PlaySound(Assets::sounds[2]); 
+            currentRun.floor.particles.explodeNuggets(enemy.position, WHITE, 0, GetRandomValue(1,3));
+            enemy.currentState = enemyState::DYING;
+        }
+
         if(enemy.currentState == enemyState::DEAD) continue;
         for (Projectile& bullet : currentRun.player.getBullets()) {
             if (bullet.remove) continue;  
@@ -206,7 +230,6 @@ void Game::handleBulletHits(){
                 
                 // Normalize direction
                 float length = sqrtf(direction.x * direction.x + direction.y * direction.y);
-                
                 if (length > 0.001f) { direction.x /= length; direction.y /= length; } 
         
                 enemy.knockbackVelocity.x = direction.x * bullet.knockbackStrength;
@@ -216,13 +239,7 @@ void Game::handleBulletHits(){
                 enemy.currentHealth -= bullet.damage;
                 enemy.hitFlash = 1.0f;
                 bullet.remove = true; 
-                PlaySound(Assets::sounds[1]);
-            
-                if(enemy.currentHealth <= 0.0f) {
-                    currentRun.floor.particles.explodeNuggets(enemy.position, WHITE, 0, GetRandomValue(1,3));
-                    enemy.currentState = enemyState::DEAD;
-                    break;
-                }
+                PlaySound(Assets::sounds[1]); 
             }
         }
     }
@@ -277,6 +294,9 @@ void Game::handleExtraControls(float deltaTime){
             currentRun.gameCamera.camera.target.y = currentRun.player.position.y;
         }
     }
+    if(IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+                    TraceLog(LOG_INFO, "clicked in controls");
+    }
 }
 
 void Game::handleAudio(){
@@ -329,6 +349,7 @@ void Game::draw(){
                 drawBackground();
                 currentRun.floor.platforms.drawPlatforms();
                 currentRun.floor.doors.drawDoors();
+                currentRun.floor.hazards.drawSpikes();
                 currentRun.floor.collectibles.drawCollectibles();
                 currentRun.floor.enemies.drawEnemies();
                 currentRun.floor.enemies.drawEnemyBullets();

@@ -4,7 +4,7 @@
 namespace Assets {
 
     SoundSystem soundSystem{};
-    std::array<Sound, 2> sounds{};
+    std::array<Sound, 3> sounds{};
     std::array<Music, 1> musicTracks{};
 
     std::array<Texture2D, playerAnimationCount> playerTextures{};
@@ -14,6 +14,9 @@ namespace Assets {
     std::array<AnimationClip, enemyFlyerAnimationCount> enemyFlyerAnimations{};
     std::array<Texture2D, enemyWalkerAnimationCount> enemyWalkerTextures{};
     std::array<AnimationClip, enemyWalkerAnimationCount> enemyWalkerAnimations{};
+
+    std::array<Texture2D, deathPoofCount> deathPoofTextures{};
+    std::array<AnimationClip, deathPoofCount> deathPoofAnimations{};
 
     std::array<Texture2D, goldTextureCount> goldNuggetTextures{};
 
@@ -83,6 +86,18 @@ void Assets::LoadAssets() {
         enemyWalkerAnimations[i] = AnimationClip{&enemyWalkerTextures[i], frameCount, 12.0f, true, false};
     }
 
+
+    // death poofs
+    constexpr std::array<const char*, deathPoofCount> deathPoofAnimationPaths = {{
+        "src/resources/animations/deathPoof1.png",
+    }};
+
+    for (std::size_t i = 0; i < deathPoofCount; i++) {
+        deathPoofTextures[i] = LoadTexture(deathPoofAnimationPaths[i]);
+        int frameCount = deathPoofTextures[i].width / 64.0f;
+        deathPoofAnimations[i] = AnimationClip{&deathPoofTextures[i], frameCount, 12.0f, false, false};
+    }
+
     // gold nugget textures
     constexpr std::array<const char*, goldTextureCount> goldTexturePaths = {{
         "src/resources/goldNugget.png",
@@ -122,12 +137,13 @@ void Assets::LoadAssets() {
 
 void Assets::LoadAudio(){
     AttachAudioMixedProcessor(soundSystem.ProcessAudio);
-    constexpr std::array<const char*, 2> soundPaths = {{
+    constexpr std::array<const char*, 3> soundPaths = {{
         "src/resources/sounds/bulletThrow.wav",
-        "src/resources/sounds/bulletBreak.wav"
+        "src/resources/sounds/bulletBreak.wav",
+        "src/resources/sounds/deathPoof.wav"
     }};
 
-    for (std::size_t i = 0; i < 2; i++) {
+    for (std::size_t i = 0; i < 3; i++) {
         sounds[i] = LoadSound(soundPaths[i]);
     }
 
@@ -152,6 +168,9 @@ void Assets::UnloadAssets(){
         if (texture.id != 0) UnloadTexture(texture);
     }
     for (Texture2D& texture : enemyWalkerTextures) {
+        if (texture.id != 0) UnloadTexture(texture);
+    }
+    for (Texture2D& texture : deathPoofTextures) {
         if (texture.id != 0) UnloadTexture(texture);
     }
     for (Texture2D& texture : goldNuggetTextures) {

@@ -14,7 +14,7 @@ namespace Assets {
     void UnloadAudio();
 
     extern SoundSystem soundSystem;
-    extern std::array<Sound, 2> sounds;
+    extern std::array<Sound, 3> sounds;
     extern std::array<Music, 1> musicTracks;
 
     extern std::array<Texture2D, playerAnimationCount> playerTextures;
@@ -24,6 +24,9 @@ namespace Assets {
     extern std::array<AnimationClip, enemyFlyerAnimationCount> enemyFlyerAnimations;
     extern std::array<Texture2D, enemyWalkerAnimationCount> enemyWalkerTextures;
     extern std::array<AnimationClip, enemyWalkerAnimationCount> enemyWalkerAnimations;
+
+    extern std::array<Texture2D, deathPoofCount> deathPoofTextures;
+    extern std::array<AnimationClip, deathPoofCount> deathPoofAnimations;
 
     extern std::array<Texture2D, goldTextureCount> goldNuggetTextures;
 

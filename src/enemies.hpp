@@ -23,6 +23,7 @@ struct Enemy {
 
     // eventually values will be decided based on enemy type; currently have default values
     Animator animator{};
+    Animator deathPoofAnimator{};
     Vector2 velocity{75.0f, 75.0f};
     Vector2 knockbackVelocity{};
     Vector2 widthHeight{16.0f, 16.0f};
@@ -67,6 +68,6 @@ class Enemies {
         void resolveEnemyCollisions(size_t i);
 
         void drawHealthBars(Enemy& enemy);
-        void updateAnimationState();
+        void updateAnimationState(float deltaTime);
         void setAnimationState(enemyState newState, Enemy& enemy);
 };

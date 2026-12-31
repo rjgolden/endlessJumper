@@ -6,6 +6,7 @@
 #include "enemies.hpp"
 #include "particles.hpp"
 #include "doors.hpp"
+#include "hazards.hpp"
 
 struct Floor {
     Platforms platforms;
@@ -13,6 +14,7 @@ struct Floor {
     Collectibles collectibles;
     Doors doors;
     Particles particles;
+    Hazards hazards;
 };
 
 Floor generateFloor(Rng& rng);

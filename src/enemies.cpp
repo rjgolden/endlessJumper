@@ -72,7 +72,7 @@ void Enemies::update(Vector2 &playerPosition, float deltaTime){
         enemyArr[i].hitFlash -= deltaTime * 8.0f;
         if (enemyArr[i].hitFlash < 0.0f) enemyArr[i].hitFlash = 0.0f;
 
-        if(enemyArr[i].currentState == enemyState::DEAD) {
+        if(enemyArr[i].currentState == enemyState::DYING || enemyArr[i].currentState == enemyState::DEAD) {
             continue;
         }
         else if (enemyArr[i].type == enemyType::FLYER) {
@@ -87,7 +87,7 @@ void Enemies::update(Vector2 &playerPosition, float deltaTime){
             updateEnemyBulletPositions(deltaTime);
         }
     }
-    updateAnimationState(); 
+    updateAnimationState(deltaTime); 
 }
 
 void Enemies::updateFlyer(Vector2 &playerPosition, Enemy &enemy, float deltaTime){
@@ -207,7 +207,6 @@ void Enemies::shootEnemyBullets(Vector2 &target, Enemy &enemy, float deltaTime){
         enemy.shootTimer -= deltaTime;
         Vector2 center{enemy.position.x, enemy.position.y};
         
-
         if (enemy.shootTimer <= 0.0f) {
             Vector2 direction{0.0f, 0.0f};
             float dx = target.x - enemy.position.x;
@@ -240,7 +239,15 @@ void Enemies::updateEnemyBulletPositions(float deltaTime){
 
 void Enemies::drawEnemies(){
     for (Enemy& enemy : enemyArr) {
-        if(enemy.currentState == enemyState::DEAD) continue;
+        if (enemy.currentState == enemyState::DYING) {
+            AnimationClip clip = Assets::deathPoofAnimations[0];
+            if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {
+                float frameWidth = clip.texture->width / clip.frameCount;
+                float frameHeight = clip.texture->height;
+                enemy.deathPoofAnimator.draw({enemy.position.x - frameWidth/2, enemy.position.y - (frameHeight/2)});
+            }
+        }
+        if(enemy.currentState == enemyState::DYING || enemy.currentState == enemyState::DEAD) continue;
         AnimationClip clip{};
         switch(enemy.type) {
             case(enemyType::FLYER): {
@@ -345,10 +352,11 @@ void Enemies::drawHealthBars(Enemy& enemy){
         DrawRectangleLines(enemy.position.x-16.0f, enemy.position.y-32.0f, enemy.healthBarRect.width, enemy.healthBarRect.height, BLACK);
 }
 
-void Enemies::updateAnimationState() {
+void Enemies::updateAnimationState(float deltaTime) {
     for(Enemy& enemy : enemyArr){
-        if (enemy.currentState == enemyState::DEAD) continue;
-        enemy.animator.update(GetFrameTime());
+        enemy.deathPoofAnimator.update(deltaTime);
+        if(enemy.currentState == enemyState::DYING || enemy.currentState == enemyState::DEAD) continue;
+        enemy.animator.update(deltaTime);
     }
 }
 
