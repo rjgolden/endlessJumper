@@ -11,6 +11,8 @@ void Hazards::generateHazards(const std::vector<Platform>& platforms, Rng& rng) 
         bool spikeChance2 = rng.chance(.4f);
         if(spikeChance1) generatePlatformSpike(platforms, rng, backgroundY);
         if(spikeChance2) generatePlatformSpike(platforms, rng, backgroundY);
+        if(spikeChance1) generateWallSpike(rng, backgroundY);
+        if(spikeChance2) generateWallSpike(rng, backgroundY);
         generateWallSpike(rng, backgroundY);
         generatePlatformSpike(platforms, rng, backgroundY);
         backgroundY += Globals::screenHeight;
@@ -35,7 +37,7 @@ void Hazards::generatePlatformSpike(const std::vector<Platform>& platforms, Rng&
 
 void Hazards::generateWallSpike(Rng& rng, int currentBackgroundY){
     bool side = rng.chance(.5f);
-    float x = side ? (Globals::rightEdge-16.0f) : Globals::leftEdge;
+    float x = side ? Globals::rightEdge : Globals::leftEdge;
     float y = rng.range(currentBackgroundY, currentBackgroundY + Globals::screenHeight);
     Spike spike = {{x, y, 16.0f, 16.0f}, 8.0f, side ? 1 : 0, true};
     spikeArr.push_back(spike);
@@ -44,11 +46,20 @@ void Hazards::generateWallSpike(Rng& rng, int currentBackgroundY){
 void Hazards::drawSpikes(){
     for(const Spike& spike : spikeArr){
          if(spike.wallSpike) {
-            Vector2 v1 =spike.rightSide ? Vector2{spike.rect.x, spike.rect.y + 8.0f} : Vector2{spike.rect.x, spike.rect.y + 8.0f};
-            Vector2 v2 = {spike.rect.x + 16.0f, spike.rect.y};
-            Vector2 v3 = {spike.rect.x + 16.0f, spike.rect.y + 16.0f};
-            DrawTriangle(v1, v2, v3, YELLOW);
-            DrawCircleLines(spike.rect.x + 16.0f, spike.rect.y + 8.0f, spike.hitboxRadius, BLUE);
+            if(spike.rightSide){
+                Vector2 v1 = {spike.rect.x - 16.0f, spike.rect.y + 8.0f};
+                Vector2 v2 = {spike.rect.x, spike.rect.y};
+                Vector2 v3 = {spike.rect.x, spike.rect.y + 16.0f};
+                DrawTriangle(v1, v3, v2, YELLOW);
+                DrawCircleLines(spike.rect.x, spike.rect.y + 8.0f, spike.hitboxRadius, BLUE);
+            }
+            else{
+                Vector2 v1 = {spike.rect.x + 16.0f, spike.rect.y + 8.0f};
+                Vector2 v2 = {spike.rect.x, spike.rect.y};
+                Vector2 v3 = {spike.rect.x, spike.rect.y + 16.0f};
+                DrawTriangle(v1, v2, v3, YELLOW);
+                DrawCircleLines(spike.rect.x, spike.rect.y + 8.0f, spike.hitboxRadius, BLUE);
+            }
          }
          else{
             Vector2 v1 = {spike.rect.x + 8.0f, spike.rect.y - (16.0f)};
