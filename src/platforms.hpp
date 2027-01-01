@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "raylib.h"
+#include <raylib.h>
 #include "rng.hpp"
 
 struct Platform {

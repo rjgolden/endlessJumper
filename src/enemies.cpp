@@ -262,6 +262,7 @@ void Enemies::drawEnemies(){
                         clip =  Assets::enemyWalkerAnimations[1];
                         break;
                     }
+                    default: break;
                 } 
             }
             case(enemyType::SHOOTER): {
@@ -278,8 +279,10 @@ void Enemies::drawEnemies(){
                         clip =  Assets::enemyWalkerAnimations[1];
                         break;
                     }
+                    default: break;
                 } 
             }
+            default: break;
         }  
 
         if (clip.texture && clip.texture->id != 0 && clip.frameCount > 0) {

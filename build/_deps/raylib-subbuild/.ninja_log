@@ -1,0 +1,21 @@
+# ninja log v7
+3	94	8204844133593496	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-mkdir	20a2864c5bf22bba
+3	94	8204844133593496	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-mkdir	20a2864c5bf22bba
+95	33731	8204844469951810	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-download	8121bf66a3bb5d4a
+95	33731	8204844469951810	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-download	8121bf66a3bb5d4a
+33731	33929	8204844470039599	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-update	c827f643c90c08fe
+33731	33929	8204844470039599	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-update	c827f643c90c08fe
+33929	34008	8204844472729542	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-patch	87385cc2156e0579
+33929	34008	8204844472729542	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-patch	87385cc2156e0579
+34008	34087	8204844473528007	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-configure	acff62b93df47987
+34008	34087	8204844473528007	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-configure	acff62b93df47987
+34087	34164	8204844474292797	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-build	b39e66e3714ee386
+34087	34164	8204844474292797	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-build	b39e66e3714ee386
+34164	34243	8204844475086111	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-install	51a86c1f830933a9
+34164	34243	8204844475086111	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-install	51a86c1f830933a9
+34244	34318	8204844475835888	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-test	13782e0d13bd7151
+34244	34318	8204844475835888	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-test	13782e0d13bd7151
+34318	34420	8204844476849857	CMakeFiles/raylib-populate-complete	79472295c16c7772
+34318	34420	8204844476849857	raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-done	79472295c16c7772
+34318	34420	8204844476849857	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/CMakeFiles/raylib-populate-complete	79472295c16c7772
+34318	34420	8204844476849857	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/_deps/raylib-subbuild/raylib-populate-prefix/src/raylib-populate-stamp/raylib-populate-done	79472295c16c7772

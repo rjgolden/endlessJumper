@@ -1,0 +1,27 @@
+# ninja log v7
+15	56	8204844563662445	C:/Users/ryxng/myStuff/Programming/C++/raylib/endlessJumper/build/CMakeFiles/cmake.verify_globs	43a010bbf28ee0ae
+117	1239	8204844564685668	CMakeFiles/app.dir/src/clock.cpp.o	a628900c3454c544
+166	1263	8204844565167070	CMakeFiles/app.dir/src/functions.cpp.o	3fe89de68ef805d3
+100	1284	8204844564510774	CMakeFiles/app.dir/src/animator.cpp.o	3d419741dc13c2cc
+109	1803	8204844564604053	CMakeFiles/app.dir/src/assets.cpp.o	95f1fb6ae9dfa8e8
+136	2083	8204844564887915	CMakeFiles/app.dir/src/doors.cpp.o	ed7ffc570ce577ee
+64	2290	8204844564148750	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/rshapes.c.o	fd854904dec91df2
+187	2754	8204844565374377	CMakeFiles/app.dir/src/gameCamera.cpp.o	f36fca66b1a35924
+126	2891	8204844564773770	CMakeFiles/app.dir/src/collectibles.cpp.o	e32a092463abe70e
+157	3103	8204844565074303	CMakeFiles/app.dir/src/floor.cpp.o	ff3ef3213490be09
+231	3242	8204844565818626	CMakeFiles/app.dir/src/main.cpp.o	20ef9d7db8256625
+221	3355	8204844565720506	CMakeFiles/app.dir/src/hazards.cpp.o	d704ca0101f85fa9
+1812	3557	8204844581668414	CMakeFiles/app.dir/src/projectile.cpp.o	da639d9441083ee1
+2084	3712	8204844584360560	CMakeFiles/app.dir/src/soundSystem.cpp.o	19246bfdaace7fbf
+148	3827	8204844564996471	CMakeFiles/app.dir/src/enemies.cpp.o	81d8619be05742d9
+70	4021	8204844564210148	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/rtext.c.o	b7e359f053f12cf7
+1240	4248	8204844575909763	CMakeFiles/app.dir/src/particles.cpp.o	dd77c21c3c9676b6
+176	4403	8204844565270761	CMakeFiles/app.dir/src/game.cpp.o	733a315d6eab0291
+58	4560	8204844564086414	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/rcore.c.o	1d31b170e60de25
+1263	4573	8204844576141827	CMakeFiles/app.dir/src/platforms.cpp.o	564858fd7882ecca
+1284	4799	8204844576351002	CMakeFiles/app.dir/src/player.cpp.o	c70cc70a54776eaf
+78	6374	8204844564283218	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/rtextures.c.o	921ccd9cd67154fe
+93	7981	8204844564438118	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/rmodels.c.o	d72c1d64eb6b3ca9
+86	9066	8204844564365699	_deps/raylib-build/raylib/CMakeFiles/raylib.dir/raudio.c.o	aea7b7a791cc7396
+9067	9577	8204844654169025	_deps/raylib-build/raylib/libraylib.a	b3db6d11a7023fc1
+9577	24466	8204844659280184	app.html	28799792fa87bb96

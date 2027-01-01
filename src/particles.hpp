@@ -1,6 +1,6 @@
 #pragma once
 #include <array>
-#include "raylib.h"
+#include <raylib.h>
 
 #include "platforms.hpp"
 

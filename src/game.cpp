@@ -1,7 +1,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
-#include "raylib.h"
+#include <raylib.h>
 
 #include "game.hpp"
 #include "assets.hpp"
@@ -361,6 +361,7 @@ void Game::draw(){
                 currentRun.player.drawBullets();
                 break;
             }
+            default: break;
         }
         EndMode2D();
     

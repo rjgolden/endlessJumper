@@ -13,6 +13,7 @@ GameCamera::GameCamera(){
 void GameCamera::resetCamera(){
     biggestY = Globals::startingPosition.y;
     ascending = true;
+    camera.target = middle;
 }
 
 void GameCamera::follow(Vector2 playerPosition, float playerVelocityY,  bool debugMovement, bool inDoorArea, float endHeight, float deltaTime){
@@ -33,7 +34,10 @@ void GameCamera::follow(Vector2 playerPosition, float playerVelocityY,  bool deb
         camera.target.x += std::round((playerPosition.x-camera.target.x));
         camera.target.y += std::round((playerPosition.y-camera.target.y));
     }
-    else if(!inDoorArea)  camera.target.y += std::round(((targetY+128.0f) - camera.target.y) * (followSpeed * deltaTime));
+    else if(!inDoorArea) {
+        float step = std::clamp(followSpeed * deltaTime, 0.0f, 1.0f);
+        camera.target.y += std::round(((targetY + 128.0f) - camera.target.y) * step);
+    }
 }
 
 void GameCamera::shakeCamera(float deltaTime) {

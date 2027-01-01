@@ -41,6 +41,12 @@ namespace Assets {
 
 void Assets::LoadAssets() {
 
+    #ifdef __EMSCRIPTEN__
+        #define SHADER_DIR "src/resources/shaders/web/"
+    #else
+        #define SHADER_DIR "src/resources/shaders/"
+    #endif
+
     // player 
     std::array<const char*, playerAnimationCount> playerAimationPaths = {{
             "src/resources/animations/playerIdleLeft.png",
@@ -113,7 +119,7 @@ void Assets::LoadAssets() {
     target = LoadRenderTexture(Globals::screenWidth, Globals::screenHeight);
     SetTextureFilter(lightMap.texture, TEXTURE_FILTER_POINT);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
-    SetTextureWrap(target.texture, TEXTURE_FILTER_POINT);
+    SetTextureWrap(target.texture, TEXTURE_WRAP_CLAMP);
 
     // misc. textures
     bulletTexture = LoadTexture("src/resources/bullet.png");
@@ -132,7 +138,7 @@ void Assets::LoadAssets() {
     chargeShader = LoadShader(0, "src/resources/shaders/chargeUp.fs");
 
     // crt
-    crtShader = LoadShader(0, "src/resources/shaders/crt.fs");
+    crtShader = LoadShader(0, SHADER_DIR "crt.fs");
     crtShaderLoc = GetShaderLocation(crtShader, "resolution");
 
 }
